@@ -1628,8 +1628,16 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   });
 
   /* ---------- Anzeige ---------- */
-  function totals(m, base) { const t = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0 };
-    for (const e of months[m] || []) { const b = conv(e.a, e.c, m, base);
+  // Der Lohn kommt am letzten Tag des Vormonats und ist für den nächsten Monat gedacht. Fällt dieser auf ein Wochenende
+  // oder einen Feiertag, kommt er etwas früher: darum gelten die letzten zwei Tage des Monats und der letzte Werktag davor.
+  function isPay(cat, note) { const w = x => /gehalt|lohn|salär|salaer|salary/i.test(String(x || '').replace(/belohn/gi, '')); return w(cat) || (cat !== 'Rückerstattung' && w(note)); }
+  function lateDay(m, d) { const n = dim(m); if (d >= n - 1) return true; const [y, mo] = m.split('-').map(Number); for (let i = d + 1; i <= n; i++) if (new Date(y, mo - 1, i).getDay() % 6) return false; return true; }
+  function forMonth(e) { const m = e.d.slice(0, 7); return e.t === 'in' && lateDay(m, Number(e.d.slice(8))) && isPay(e.cat, e.note) ? shift(m, 1) : m; }
+  // Einträge, die für einen Monat zählen: ohne den Lohn für den nächsten, mit dem Lohn vom Ende des Vormonats
+  function countedIn(m) { return (months[shift(m, -1)] || []).filter(e => forMonth(e) === m).concat((months[m] || []).filter(e => forMonth(e) === m)); }
+  function totals(m, base) { return sumUp(countedIn(m), base); }
+  function sumUp(list, base) { const t = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0 };
+    for (const e of list) { const b = conv(e.a, e.c, e.d.slice(0, 7), base);
       if (e.t === 'in') { t.inB += b; if (e.c === 'EUR') t.ine += e.a; else t.inc += e.a; } else { t.outB += b; if (e.c === 'EUR') t.eur += e.a; else t.chf += e.a; } }
     return t; }
 
@@ -1680,7 +1688,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       return;
     }
 
-    const host = $('list'), q = searchQ, slots = catSlots(base); let pool = list; if (listAll !== view) listAll = ''; const any = q || listAll; if (listDay.slice(0, 7) !== view || any) listDay = '';
+    const host = $('list'), q = searchQ, slots = catSlots(base); let pool = list; if (listAll !== view) listAll = ''; const any = q || listAll; if (listDay.slice(0, 7) !== view || any) listDay = ''; if (!any && !listDay) pool = list.concat((months[shift(view, -1)] || []).filter(e => forMonth(e) === view));
     $('list-one').hidden = !listAll || !!q; $('list-one').textContent = 'Nur ' + monthName(view) + ' zeigen'; if (listAll && !q) { pool = []; for (const m in months) pool.push(...months[m]); }
     if (q) { const q2 = q.replace(',', '.'); pool = [];
       for (const m in months) for (const e of months[m]) {
@@ -1693,7 +1701,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     $('list-cats').replaceChildren(...Object.entries(cnt).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c, n]) => { const b = h('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(c === listCat));
       b.append(catIcon(c, slots[c], incats().includes(c) && !cats().includes(c)), document.createTextNode(c + ' ' + n)); b.addEventListener('click', () => { listCat = listCat === c ? '' : c; render(); }); return b; }));
     const shown = typed.filter(e => !listCat || e.cat === listCat), z = { oc: 0, oe: 0, ic: 0, ie: 0, o: 0, i: 0 };
-    for (const e of shown) { const k = e.t === 'in' ? 'i' : 'o'; z[k + (e.c === 'EUR' ? 'e' : 'c')] += e.a; z[k] += conv(e.a, e.c, e.d.slice(0, 7), base); }
+    for (const e of shown) { if (!any && !listDay && forMonth(e) !== view) continue; const k = e.t === 'in' ? 'i' : 'o'; z[k + (e.c === 'EUR' ? 'e' : 'c')] += e.a; z[k] += conv(e.a, e.c, e.d.slice(0, 7), base); }
     const hasO = z.oc || z.oe, hasI = z.ic || z.ie;
     $('list-count').textContent = shown.length + (shown.length === 1 ? ' Eintrag' : ' Einträge') + (listCat ? ' · ' + listCat : '') + (listDay ? ' · ' + dayLabel(view, Number(listDay.slice(8))) : any ? ' in allen Monaten' : ' im ' + monthName(view));
     const lv = k => slim(val(z[k + 'c'], z[k + 'e'], z[k], base)); $('list-in').replaceChildren(...lv('i')); $('list-sum').replaceChildren(...lv('o'));
@@ -1975,7 +1983,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   function dueIn(f, m) { return m >= f.from && mdiff(f.from, m) % (f.every || 1) === 0; }
   function fxId(f, m) { return 'fx-' + f.id + '-' + m; }
   function fxBooked(f, m) { return (!!f.last && m <= f.last) || (months[m] || []).some(e => e.id === fxId(f, m)); }
-  function pendingFixed(m) { return (settings.fixed || []).filter(f => dueIn(f, m) && !fxBooked(f, m)); }
+  // Monat, in dem ein Fixposten fällig wird, der für den Monat m zählt (Lohn vom Monatsende: im Vormonat)
+  function fxLate(f, m) { return f.t === 'in' && lateDay(m, Math.min(f.day || 1, dim(m))) && isPay(f.cat, f.name); }
+  function fxMonths(f, m) { const p = shift(m, -1), r = []; if (fxLate(f, p)) r.push(p); if (!fxLate(f, m)) r.push(m); return r; }
+  function pendingFixed(m) { return (settings.fixed || []).filter(f => fxMonths(f, m).some(x => dueIn(f, x) && !fxBooked(f, x))); }
   function daysTo(d) { const [y, m, dd] = d.split('-').map(Number), n = new Date(); return Math.round((new Date(y, m - 1, dd) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); }
   // Trägt fällige Fixposten ein. Die Kennung ist pro Posten und Monat fest, damit zwei Geräte nichts doppelt buchen.
   function bookFixed() {
@@ -2296,9 +2307,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     const f = [m[1], m[2] ? h('small', null, m[2]) : '', m[3], h('small', null, m[4])].filter(x => x !== ''); if (n.nodeType === 3) { const w = h('span'); w.append(...f); n._w = w; } else n.replaceChildren(...f); if (s.length > 12) (n._w || n).classList.add('lg'); });
     return nodes.map(n => n._w || n); }
   // Woher das Geld kam oder wann es erwartet wird
-  function inSub(base, t) { const w = pendingFixed(view).filter(f => f.t === 'in'), c = [...new Set((months[view] || []).filter(e => e.t === 'in').map(e => e.cat))];
-    if (w.length && view >= today().slice(0, 7)) return (t.inB ? 'dazu ' : '') + w[0].name + ' ' + f0(w[0].a, w[0].c) + ' am ' + Math.min(w[0].day, dim(view)) + '. erwartet' + (w.length > 1 ? ' und ' + (w.length - 1) + ' weitere' : '');
-    return c.length ? c.slice(0, 2).join(', ') + (c.length > 2 ? ' und mehr' : '') : 'noch nichts eingetragen'; }
+  function inSub(base, t) { const w = pendingFixed(view).filter(f => f.t === 'in'), es = countedIn(view).filter(e => e.t === 'in'), c = [...new Set(es.map(e => e.cat))], late = es.find(e => e.d.slice(0, 7) !== view);
+    const nx = (months[view] || []).some(e => forMonth(e) > view) ? ' · Lohn für ' + monthWord(shift(view, 1)) + ' ist schon da' : '';
+    if (w.length && view >= today().slice(0, 7)) { const m = fxMonths(w[0], view).find(x => dueIn(w[0], x) && !fxBooked(w[0], x)); return (t.inB ? 'dazu ' : '') + w[0].name + ' ' + f0(w[0].a, w[0].c) + ' am ' + Math.min(w[0].day, dim(m)) + '.' + (m === view ? '' : ' ' + monthWord(m)) + ' erwartet' + (w.length > 1 ? ' und ' + (w.length - 1) + ' weitere' : '') + nx; }
+    return (c.length ? c.slice(0, 2).join(', ') + (c.length > 2 ? ' und mehr' : '') + (late ? ', Lohn vom ' + Number(late.d.slice(8)) + '. ' + monthWord(late.d.slice(0, 7)) : '') : 'noch nichts eingetragen') + nx; }
   function glass(left, over) { const g = sv('svg', { viewBox: '0 0 92 108', role: 'img', 'aria-label': over ? 'Glas leer: mehr ausgegeben als eingenommen' : left + ' Prozent der Einnahmen sind noch da' }), cup = 'M8 6 H84 L77 92 Q76 102 66 102 H26 Q16 102 15 92 Z', y = 100 - 88 * left / 100;
     const d = sv('defs', {}), cp = sv('clipPath', { id: 'g-cup' }); cp.append(sv('path', { d: cup })); d.append(cp); g.append(d, sv('path', { d: cup, fill: 'var(--fill)' }));
     if (left > 0) { const w = sv('g', { 'clip-path': 'url(#g-cup)' }), wave = k => 'M0 ' + (y + k) + ' Q23 ' + (y + k - 6) + ' 46 ' + (y + k) + ' T92 ' + (y + k) + ' V108 H0 Z'; w.append(sv('path', { d: wave(-3), fill: 'var(--pos)', 'fill-opacity': 0.22, transform: 'matrix(-1 0 0 1 92 0)' }), sv('path', { d: wave(0), fill: 'var(--pos)', 'fill-opacity': 0.42 })); g.append(w); }
@@ -2306,7 +2318,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { listDay = listCat = ''; $('q').value = searchQ = ''; listAll = flowAll ? view : ''; $('lf-' + b.dataset.flow).click(); $('tab-a').click(); render(); }));
   $('list-one').addEventListener('click', () => { listAll = ''; render(); });
   let flowAll = true; try { flowAll = localStorage.getItem('juma:flow') !== 'm'; } catch (e) { /* dann gilt der Standard */ }
-  function allTotals(base) { const r = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0, first: view }; for (const m in months) { if (!(months[m] || []).length) continue; const t = totals(m, base); for (const k in t) r[k] += t[k]; if (m < r.first) r.first = m; } return r; }
+  function allTotals(base) { const r = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0, first: view }; for (const m in months) { if (!(months[m] || []).length) continue; const t = sumUp(months[m], base); for (const k in t) r[k] += t[k]; if (m < r.first) r.first = m; } return r; }
   ['gf-all', 'gf-m'].forEach(id => $(id).addEventListener('change', () => { flowAll = $('gf-all').checked; try { localStorage.setItem('juma:flow', flowAll ? 'a' : 'm'); } catch (e) { /* nur bis zum Schliessen */ } render(); }));
   function renderGlance(base) {
     const td = today(), now = td.slice(0, 7), cur = view === now, pm = shift(view, -1), t = totals(view, base), pt = totals(pm, base), sp = isSplit(), note = sp ? ' (umgerechnet)' : '';
@@ -2551,8 +2563,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   function renderIn(base, list) { const now = today().slice(0, 7), t = totals(view, base), pm = shift(view, -1), pt = totals(pm, base), pw = monthWord(pm), df = Math.round(t.inB - pt.inB), w = pendingFixed(view).some(f => f.t === 'in') && view >= now;
     $('st-in-lab').textContent = 'Einnahmen ' + (view === now ? monthWord(view) : monthName(view)); $('st-in-num').replaceChildren(...val(t.inc, t.ine, t.inB, base));
     $('st-in-sub').textContent = w || !t.inB ? inSub(base, t) + (pt.inB ? ' · im ' + pw + ' ' + f0(pt.inB, base) : '') : !pt.inB ? '' : Math.abs(df) < 100 ? 'gleich viel wie im ' + pw : f0(Math.abs(df), base) + (df > 0 ? ' mehr' : ' weniger') + ' als im ' + pw;
-    const g = {}; for (const e of list) if (e.t === 'in') { const x = g[e.cat] || (g[e.cat] = { b: 0, n: 0, e }); x.b += conv(e.a, e.c, view, base); x.n++; }
-    $('st-in-src').replaceChildren(...Object.entries(g).sort((a, b) => b[1].b - a[1].b).map(([c, x]) => { const r = h('div'), nm = h('span'), am = h('span', 'num', f0(x.b, base)); nm.append(h('b', null, c), h('small', null, x.n > 1 ? x.n + ' Eingänge' : 'am ' + Number(x.e.d.slice(8)) + '. · ' + x.e.acc)); if (Object.keys(g).length > 1) am.append(h('small', null, Math.round(x.b / t.inB * 100) + ' %')); r.append(catIcon(c, 0, true), nm, am); return r; })); }
+    const g = {}; for (const e of countedIn(view)) if (e.t === 'in') { const x = g[e.cat] || (g[e.cat] = { b: 0, n: 0, e }); x.b += conv(e.a, e.c, e.d.slice(0, 7), base); x.n++; }
+    $('st-in-src').replaceChildren(...Object.entries(g).sort((a, b) => b[1].b - a[1].b).map(([c, x]) => { const r = h('div'), nm = h('span'), am = h('span', 'num', f0(x.b, base)); nm.append(h('b', null, c), h('small', null, x.n > 1 ? x.n + ' Eingänge' : 'am ' + Number(x.e.d.slice(8)) + '.' + (x.e.d.slice(0, 7) === view ? '' : ' ' + monthWord(x.e.d.slice(0, 7))) + ' · ' + x.e.acc)); if (Object.keys(g).length > 1) am.append(h('small', null, Math.round(x.b / t.inB * 100) + ' %')); r.append(catIcon(c, 0, true), nm, am); return r; })); }
   function dayStats(pre, base, d) {
     const cnt = daysCounted(view), sp = isSplit(), now = ym(new Date()), t = totals(view, base), c = v => txt(f0(v, base));
     $('st-m-lab').textContent = 'Ausgaben ' + (view === now ? monthWord(view) : monthName(view)); $('st-m-num').replaceChildren(...val(t.chf, t.eur, t.outB, base));
@@ -2662,7 +2674,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   const TAXN = {}; TAX.forEach(([k, n]) => { TAXN[k] = n; });
   function taxOpts(sel) { const o0 = h('option', null, 'Keine'); o0.value = ''; sel.replaceChildren(o0, ...TAX.map(([k, n]) => { const o = h('option', null, n); o.value = k; return o; })); }
   taxOpts($('f-tax')); taxOpts($('fx-tax'));
-  function sub(e) { return e.acc + (e.note ? ' · ' + e.note : '') + (e.tax && TAXN[e.tax] ? ' · Steuer: ' + TAXN[e.tax] : ''); }
+  function sub(e) { const m = forMonth(e); return (m !== e.d.slice(0, 7) ? 'zählt für ' + monthWord(m) + ' · ' : '') + e.acc + (e.note ? ' · ' + e.note : '') + (e.tax && TAXN[e.tax] ? ' · Steuer: ' + TAXN[e.tax] : ''); }
   function taxEntries(y) { const out = []; for (const m in months) if (m.slice(0, 4) === y) for (const e of months[m]) if (e.tax && TAXN[e.tax]) out.push(e);
     return out.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0); }
   function renderTax() {
