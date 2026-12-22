@@ -984,6 +984,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
             <div class="head"><div><h2>Heute noch nichts erfasst</h2><p class="hint">Kurz nachtragen, solange du dich erinnerst.</p></div><button class="btn primary" id="nudge-add" type="button">Jetzt erfassen</button></div>
           </section>
           <section class="panel glance" id="g-month">
+            <div class="seg wide" role="radiogroup" aria-label="Zeitraum"><input type="radio" name="gfl" id="gf-all" value="a"><label for="gf-all">Alles bisher</label><input type="radio" name="gfl" id="gf-m" value="m"><label for="gf-m" id="gf-m-lab">Monat</label></div>
             <div class="flow">
               <button type="button" class="in" data-flow="in"><span class="fl-l"><i class="fl-i in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12.5l6 6 6-6"/></svg></i><span id="g-in-lab">Einnahmen</span></span><span class="g-big num" id="g-in-num"></span><span class="hint" id="g-in-sub"></span></button>
               <button type="button" data-flow="out"><span class="fl-l"><i class="fl-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500l6-6 6 6"/></svg></i><span id="g-m-lab">Ausgaben</span></span><span class="g-big num" id="g-m-num"></span><span class="hint" id="g-m-sub"></span></button>
@@ -1026,7 +1027,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
               </div>
               <div class="fchips" id="list-cats" role="group" aria-label="Nach Kategorie filtern"></div>
               <div class="flow" id="list-flow"><div class="in" id="list-in-w"><span class="fl-l"><i class="fl-i in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12.5l6 6 6-6"/></svg></i>Einnahmen</span><span class="g-big num" id="list-in"></span></div><div id="list-out-w"><span class="fl-l"><i class="fl-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500l6-6 6 6"/></svg></i>Ausgaben</span><span class="g-big num" id="list-sum"></span></div></div>
-              <span class="hint" id="list-count"></span>
+              <span class="hint" id="list-count"></span><button class="btn" id="list-one" type="button" hidden></button>
             </div>
           </section>
           <section class="panel clip" id="list-card"><div id="list"></div></section>
@@ -1287,7 +1288,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   let months = {}, settings = DEF();
   let seen = {}, busy = {}, dirty = {}, applyChain = Promise.resolve();
   let view = ym(new Date()), editing = null, idleTimer = null, loadTimer = null;
-  let tab = 'dash', listFilter = 'all', listCat = '', listDay = '', formOpen = false, imp = null, resizeT;
+  let tab = 'dash', listFilter = 'all', listCat = '', listDay = '', listAll = '', formOpen = false, imp = null, resizeT;
   let stv = 'm', wov = 'o', plv = 'f', budAll = false, dashDay = '', selDay = '', searchQ = '', synced = false, noticed = false, listSig = '', listsSig = '', budSig = '', fxEdit = null, goalEdit = null;
 
   /* ---------- Hilfen ---------- */
@@ -1679,12 +1680,13 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       return;
     }
 
-    const host = $('list'), q = searchQ, slots = catSlots(base); let pool = list; if (listDay.slice(0, 7) !== view || q) listDay = '';
+    const host = $('list'), q = searchQ, slots = catSlots(base); let pool = list; if (listAll !== view) listAll = ''; const any = q || listAll; if (listDay.slice(0, 7) !== view || any) listDay = '';
+    $('list-one').hidden = !listAll || !!q; $('list-one').textContent = 'Nur ' + monthName(view) + ' zeigen'; if (listAll && !q) { pool = []; for (const m in months) pool.push(...months[m]); }
     if (q) { const q2 = q.replace(',', '.'); pool = [];
       for (const m in months) for (const e of months[m]) {
         const hay = (e.cat + ' ' + e.acc + ' ' + (e.note || '') + ' ' + (e.tax ? TAXN[e.tax] || '' : '') + ' ' + (e.a / 100).toFixed(2) + ' ' + de(e.d)).toLowerCase();
         if (hay.includes(q) || hay.includes(q2)) pool.push(e); } }
-    renderListCal(base, list, !!q);
+    renderListCal(base, list, !!any);
     if (listDay) pool = pool.filter(e => e.d === listDay);
     const typed = pool.filter(e => listFilter === 'all' || (e.t === 'in') === (listFilter === 'in')), cnt = {}; typed.forEach(e => { cnt[e.cat] = (cnt[e.cat] || 0) + 1; }); if (listCat && !cnt[listCat]) cnt[listCat] = 0;
     $('list-cats').hidden = Object.keys(cnt).length < 2 && !listCat;
@@ -1693,11 +1695,11 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     const shown = typed.filter(e => !listCat || e.cat === listCat), z = { oc: 0, oe: 0, ic: 0, ie: 0, o: 0, i: 0 };
     for (const e of shown) { const k = e.t === 'in' ? 'i' : 'o'; z[k + (e.c === 'EUR' ? 'e' : 'c')] += e.a; z[k] += conv(e.a, e.c, e.d.slice(0, 7), base); }
     const hasO = z.oc || z.oe, hasI = z.ic || z.ie;
-    $('list-count').textContent = shown.length + (shown.length === 1 ? ' Eintrag' : ' Einträge') + (listCat ? ' · ' + listCat : '') + (listDay ? ' · ' + dayLabel(view, Number(listDay.slice(8))) : q ? ' in allen Monaten' : ' im ' + monthName(view));
+    $('list-count').textContent = shown.length + (shown.length === 1 ? ' Eintrag' : ' Einträge') + (listCat ? ' · ' + listCat : '') + (listDay ? ' · ' + dayLabel(view, Number(listDay.slice(8))) : any ? ' in allen Monaten' : ' im ' + monthName(view));
     const lv = k => slim(val(z[k + 'c'], z[k + 'e'], z[k], base)); $('list-in').replaceChildren(...lv('i')); $('list-sum').replaceChildren(...lv('o'));
     $('list-in-w').hidden = !hasI && (listFilter === 'out' || !!hasO && !!(listCat || listDay || q)); $('list-out-w').hidden = !hasO && (listFilter === 'in' || !!hasI && !!(listCat || listDay || q)); $('list-clear').hidden = !listDay && !listCat;
     if (!shown.length) { host.replaceChildren(h('div', 'empty', q ? 'Keine Treffer für „' + $('q').value.trim() + '“ in allen Monaten.' : listDay || listCat ? 'Mit diesem Filter gibt es keine Einträge.'
-      : list.length ? 'Keine ' + (listFilter === 'in' ? 'Einnahmen' : 'Ausgaben') + ' im ' + monthName(view) + '.'
+      : any ? 'Noch keine ' + (listFilter === 'in' ? 'Einnahmen' : 'Ausgaben') + ' erfasst.' : list.length ? 'Keine ' + (listFilter === 'in' ? 'Einnahmen' : 'Ausgaben') + ' im ' + monthName(view) + '.'
       : 'Noch keine Einträge im ' + monthName(view) + '. Erfasse den ersten Betrag über das Plus.')); return; }
     shown.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
     const more = shown.length > 300 ? shown.length - 300 : 0; if (more) shown.length = 300;
@@ -1707,7 +1709,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     const dayTot = d => { const x = dts[d], e = h('span', 'dt'), tx = (c, b) => isSplit() ? moneyText(c[0], c[1]) : fmt(Math.round(b), base);
       if (x.ib) e.append(h('span', 'pos', '+' + tx(x.i, x.ib).replace(' · ', ' · +'))); if (x.ob) e.append(tx(x.o, x.ob)); return e; };
     const frag = document.createDocumentFragment(); let lastDay = '';
-    const dayFmt = new Intl.DateTimeFormat('de-CH', q ? { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'long' });
+    const dayFmt = new Intl.DateTimeFormat('de-CH', any ? { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'long' });
     for (const e of shown) {
       if (e.d !== lastDay) { lastDay = e.d; const [y, mo, d] = e.d.split('-').map(Number), hd = h('div', 'day');
         hd.append(h('span', null, dayFmt.format(new Date(y, mo - 1, d))), dayTot(e.d)); frag.append(hd); }
@@ -2301,18 +2303,25 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     const d = sv('defs', {}), cp = sv('clipPath', { id: 'g-cup' }); cp.append(sv('path', { d: cup })); d.append(cp); g.append(d, sv('path', { d: cup, fill: 'var(--fill)' }));
     if (left > 0) { const w = sv('g', { 'clip-path': 'url(#g-cup)' }), wave = k => 'M0 ' + (y + k) + ' Q23 ' + (y + k - 6) + ' 46 ' + (y + k) + ' T92 ' + (y + k) + ' V108 H0 Z'; w.append(sv('path', { d: wave(-3), fill: 'var(--pos)', 'fill-opacity': 0.22, transform: 'matrix(-1 0 0 1 92 0)' }), sv('path', { d: wave(0), fill: 'var(--pos)', 'fill-opacity': 0.42 })); g.append(w); }
     g.append(sv('path', { d: cup, fill: 'none', stroke: over ? 'var(--danger)' : 'var(--muted)', 'stroke-opacity': over ? 1 : 0.7, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }), sv('path', { d: 'M17 16 L22 80', stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-width': 3, 'stroke-linecap': 'round' })); return g; }
-  document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { listDay = listCat = ''; $('q').value = searchQ = ''; $('lf-' + b.dataset.flow).click(); $('tab-a').click(); }));
+  document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { listDay = listCat = ''; $('q').value = searchQ = ''; listAll = flowAll ? view : ''; $('lf-' + b.dataset.flow).click(); $('tab-a').click(); render(); }));
+  $('list-one').addEventListener('click', () => { listAll = ''; render(); });
+  let flowAll = true; try { flowAll = localStorage.getItem('juma:flow') !== 'm'; } catch (e) { /* dann gilt der Standard */ }
+  function allTotals(base) { const r = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0, first: view }; for (const m in months) { if (!(months[m] || []).length) continue; const t = totals(m, base); for (const k in t) r[k] += t[k]; if (m < r.first) r.first = m; } return r; }
+  ['gf-all', 'gf-m'].forEach(id => $(id).addEventListener('change', () => { flowAll = $('gf-all').checked; try { localStorage.setItem('juma:flow', flowAll ? 'a' : 'm'); } catch (e) { /* nur bis zum Schliessen */ } render(); }));
   function renderGlance(base) {
     const td = today(), now = td.slice(0, 7), cur = view === now, pm = shift(view, -1), t = totals(view, base), pt = totals(pm, base), sp = isSplit(), note = sp ? ' (umgerechnet)' : '';
     const upto = cur ? Number(td.slice(8)) : dim(view), mw = monthWord(view), pw = monthWord(pm);
     /* Monat */
-    const ml = cur ? mw : monthName(view); $('g-in-lab').textContent = 'Einnahmen ' + ml; $('g-m-lab').textContent = 'Ausgaben ' + ml;
-    $('g-in-num').replaceChildren(...slim(val(t.inc, t.ine, t.inB, base))); $('g-m-num').replaceChildren(...slim(val(t.chf, t.eur, t.outB, base)));
-    $('g-in-sub').textContent = inSub(base, t); $('g-m-sub').textContent = sp && t.chf && t.eur ? 'total ca. ' + f0(t.outB, base) : '';
+    // „Alles bisher“ zählt jeden Eintrag aller Monate, sonst nur den gezeigten Monat
+    const all = flowAll, ml = all ? 'bisher' : cur ? mw : monthName(view), z = all ? allTotals(base) : t; $('gf-all').checked = all; $('gf-m').checked = !all; $('gf-m-lab').textContent = cur ? mw : monthName(view);
+    $('g-in-lab').textContent = 'Einnahmen ' + ml; $('g-m-lab').textContent = 'Ausgaben ' + ml;
+    $('g-in-num').replaceChildren(...slim(val(z.inc, z.ine, z.inB, base))); $('g-m-num').replaceChildren(...slim(val(z.chf, z.eur, z.outB, base)));
+    const part = (c, e, b2) => 'davon ' + mw + ' ' + (sp && c && e ? 'ca. ' : '') + (sp && !c && e ? f0(e, 'EUR') : sp && !e ? f0(c, 'CHF') : f0(b2, base));
+    $('g-in-sub').textContent = all ? part(t.inc, t.ine, t.inB) : inSub(base, t); $('g-m-sub').textContent = all ? part(t.chf, t.eur, t.outB) : sp && t.chf && t.eur ? 'total ca. ' + f0(t.outB, base) : '';
     // Glas: Einnahmen füllen, Ausgaben leeren. Vor dem Zahltag zählen im laufenden Monat die Einnahmen des Vormonats.
-    const own = view < now || t.inB >= pt.inB * 0.5, src = own ? t : pt, inc = src.inB, ring = $('g-ring'), over = inc > 0 && t.outB > inc, left = inc > 0 ? Math.max(0, 100 - Math.round(t.outB / inc * 100)) : 0; ring.hidden = !(inc > 0);
+    const own = all || view < now || t.inB >= pt.inB * 0.5, src = all ? z : own ? t : pt, inc = src.inB, ring = $('g-ring'), over = inc > 0 && z.outB > inc, left = inc > 0 ? Math.max(0, 100 - Math.round(z.outB / inc * 100)) : 0; ring.hidden = !(inc > 0);
     if (inc > 0) ring.replaceChildren(glass(left, over), mid(left + ' %', over ? 'leer' : 'übrig'));
-    $('g-note').textContent = over ? 'Du hast ' + f0(t.outB - inc, base) + ' mehr ausgegeben als eingenommen.' + (own ? '' : ' Gerechnet mit den Einnahmen vom ' + pw + '.') : !(inc > 0) ? 'Trage deinen Lohn als Einnahme ein, dann zeigt ein Glas, wie viel davon noch da ist.' : own ? '' : 'Bis dein Geld da ist, rechnet das Glas mit den Einnahmen vom ' + pw + ' (' + f0(inc, base) + ').';
+    $('g-note').textContent = over ? 'Du hast ' + f0(z.outB - inc, base) + ' mehr ausgegeben als eingenommen.' + (own ? '' : ' Gerechnet mit den Einnahmen vom ' + pw + '.') : !(inc > 0) ? 'Trage deinen Lohn als Einnahme ein, dann zeigt ein Glas, wie viel davon noch da ist.' : all ? 'Gezählt sind alle Einträge seit ' + monthName(z.first) + '. Tippe auf eine Zahl, um sie einzeln zu sehen.' : own ? '' : 'Bis dein Geld da ist, rechnet das Glas mit den Einnahmen vom ' + pw + ' (' + f0(inc, base) + ').';
     $('g-note').hidden = !$('g-note').textContent;
     /* Vergleich mit dem Vormonat bis zum gleichen Tag */
     const cum = (m, n) => { const d = dayData(m, base); let s = 0; return d.slice(0, n).map(x => s += x.b); };
@@ -2321,8 +2330,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       v.replaceChildren(h('i', same ? '' : diff > 0 ? 'neg' : 'pos', same ? '=' : diff > 0 ? '↑' : '↓'),
         h('span', null, same ? 'Gleich viel ausgegeben wie im ' + pw : f0(Math.abs(diff), base) + (diff > 0 ? ' mehr' : ' weniger') + ' ausgegeben als im ' + pw + (cur ? ' bis zum ' + upto + '.' : '') + note)); }
     /* Übrig, frei */
-    const sal = Math.round(src.inB - t.outB), lu = own ? 'Übrig' : 'Übrig vom ' + pw, out = [sp ? trio(lu, money(src.inc - t.chf, src.ine - t.eur, 2)) : trio(lu, txt(sfmt(sal, base)), '', sal < 0 ? 'neg' : 'pos')];
-    if (!$('s-free-wrap').hidden) out.push(trio('Frei nach Fixkosten', [...$('s-free').childNodes].map(n => n.cloneNode(true)), '', $('s-free').className.replace('num', '').trim()));
+    const sal = Math.round(src.inB - z.outB), lu = all ? 'Übrig bisher' : own ? 'Übrig' : 'Übrig vom ' + pw, out = [sp ? trio(lu, money(src.inc - z.chf, src.ine - z.eur, 2)) : trio(lu, txt(sfmt(sal, base)), '', sal < 0 ? 'neg' : 'pos')];
+    if (!$('s-free-wrap').hidden) out.push(trio(all ? 'Frei im ' + mw : 'Frei nach Fixkosten', [...$('s-free').childNodes].map(n => n.cloneNode(true)), '', $('s-free').className.replace('num', '').trim()));
     $('g-trio').replaceChildren(...out);
     /* Tag und Woche */
     const d = dashDate(), x = daySum(d, base), yest = dayShift(td, -1);

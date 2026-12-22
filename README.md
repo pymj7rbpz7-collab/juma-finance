@@ -41,7 +41,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 ## Funktionen
 
 - **Übersicht:** auf einen Blick: Ausgaben des Monats mit Ring (Anteil an den Einnahmen) und Vergleich zum Vormonat, die letzten sieben Tage zum Antippen, Ausgaben nach Kategorie, Monatsverlauf gegen den Vormonat, letzte Einträge und Arbeitsweg.
-- **Rein und raus:** Einnahmen und Ausgaben stehen gleich gross nebeneinander; ein Glas zeigt, wie viel von den Einnahmen noch da ist. Vor dem Zahltag rechnet es mit dem Vormonat.
+- **Rein und raus:** Einnahmen und Ausgaben stehen gleich gross nebeneinander; ein Glas zeigt, wie viel von den Einnahmen noch da ist. Umschaltbar zwischen allen Einträgen bisher und dem Monat; ein Tipp auf die Zahl listet die Einträge dahinter. In der Monatsansicht rechnet das Glas vor dem Zahltag mit dem Vormonat.
 - **Einträge:** Ausgaben und Einnahmen in CHF und EUR mit Kategorie-Symbolen, Summe zu jeder Suche und jedem Filter, Monatskalender nach Höhe der Ausgaben eingefärbt, CSV-Import von der Bank.
 - **Planung:** drei Ansichten. Fixkosten: was bis Monatsende noch frei ist, was noch kommt und was schon eingetragen ist, Kündigungsfristen und die teuersten Posten. Budgets: Stand je Kategorie und Festlegen mit dem üblichen Monatsbetrag. Sparziele mit Fortschritt.
 - **Prognose:** Die Übersicht zeigt, was nach den noch ausstehenden Fixkosten bis Monatsende frei bleibt.
