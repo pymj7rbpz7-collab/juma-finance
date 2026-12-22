@@ -514,13 +514,6 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 .lab.sub.neg { color: var(--danger); } .lab.sub.pos { color: var(--pos); }
 .nudge { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .nudge .head > div { min-width: 0; }
-.guide { padding: 4px 16px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.guide summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--accent); cursor: pointer; list-style: none; }
-.guide summary::-webkit-details-marker { display: none; }
-.guide summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.guide[open] summary::after { transform: rotate(-135deg); }
-.guide ol { margin: 10px 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
-.guide .hint:last-child { margin-bottom: 12px; }
 .nudge .btn.primary { min-height: 44px; }
 .emnum { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .emnum .num { font-size: 28px; font-weight: 700; }
@@ -930,19 +923,6 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
           <p class="hint" id="bk-how"></p>
         </div>
         <div class="msg" id="bk-msg" role="status"></div>
-        <details class="guide" id="bk-guide" hidden>
-          <summary>Automatisch in meinen Ordner verschieben</summary>
-          <p class="hint">Einmal am Mac einrichten. Danach verschiebt dein Mac jedes Backup selbst aus den Downloads.</p>
-          <ol>
-            <li>Lege im Finder einen Ordner an, z. B. „pairo Backup“ in deinen Dokumenten.</li>
-            <li>Öffne die App <b>Automator</b>, wähle „Neues Dokument“ und dann <b>Ordneraktion</b>.</li>
-            <li>Wähle oben rechts als Ordner <b>Downloads</b>.</li>
-            <li>Ziehe <b>Finder-Objekte filtern</b> nach rechts und stelle ein: Name, beginnt mit, <b>pairo-backup</b>. Ohne diesen Filter würden alle Downloads verschoben.</li>
-            <li>Ziehe <b>Finder-Objekte bewegen</b> darunter und wähle deinen Ordner als Ziel.</li>
-            <li>Sichere mit ⌘S, mache hier ein Backup und schau im Ordner nach.</li>
-          </ol>
-          <p class="hint">Backups, die schon in den Downloads liegen, ziehst du einmal von Hand hinüber.</p>
-        </details>
         <h2>Backup einlesen</h2>
         <p class="hint">Einträge, die schon vorhanden sind, werden nicht doppelt angelegt.</p>
         <label class="field"><span>Datei wählen</span><input type="file" id="bk-file" accept=".json,application/json,text/plain"></label>
@@ -2239,12 +2219,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     if (back.at !== data.at || Object.keys(back.months).some(m => back.months[m].length !== (months[m] || []).length)) throw new Error('Prüfung'); // erst ausgeben, wenn es sich wieder öffnen lässt
     return JSON.stringify({ app: 'juma-finance', v: 2, enc: 'AES-GCM', at: data.at, salt: rec.salt, iter: rec.iter, box }); }
   function bkInfo() { const n = settings.bkAt ? -daysTo(settings.bkAt) : null; $('bk-last').textContent = n == null ? 'Noch kein Backup gemacht.' : 'Letztes Backup: ' + de(settings.bkAt) + (n === 0 ? ' (heute)' : n === 1 ? ' (gestern)' : ' (vor ' + n + ' Tagen)');
-    const down = !bkCanDir && !bkTouch(); // Safari am Mac: immer über die Downloads
     $('bk-on').hidden = !bkRec; $('bk-setup').hidden = !!bkRec; $('bk-dir').hidden = !bkCanDir; $('bk-redir').hidden = !bkCanDir; $('bk-redir').textContent = bkRec && bkRec.dir ? 'Ordner ändern' : 'Ordner wählen';
     $('bk-down').textContent = bkCanDir ? 'Als Datei sichern' : 'Backup machen'; $('bk-down').classList.toggle('primary', !bkCanDir);
-    $('bk-guide').hidden = !(down && /Macintosh/.test(navigator.userAgent));
-    $('bk-on-text').textContent = !bkRec ? '' : 'Eingerichtet. ' + (bkRec.dir ? 'Jedes Backup kommt in den Ordner „' + bkRec.dir.name + '“.' : bkTouch() ? 'Jedes Backup kommt über das Teilen-Menü dorthin, wo du es ablegst.' : bkBrowser() + ' legt jedes Backup in deine Downloads.');
-    $('bk-how').textContent = bkCanDir ? 'Lege am besten einen eigenen Ordner an, z. B. „pairo Backup“ in deinen Dokumenten.' : bkTouch() ? 'Wähle im Teilen-Menü „In Dateien sichern“.' : bkBrowser() + ' legt das Backup in deine Downloads. Fragt der Browser, ob pairo laden darf, erlaube es.'; }
+    $('bk-on-text').textContent = !bkRec ? '' : 'Eingerichtet. ' + (bkRec.dir ? 'Jedes Backup kommt in den Ordner „' + bkRec.dir.name + '“.' : bkTouch() ? 'Jedes Backup kommt über das Teilen-Menü dorthin, wo du es ablegst.' : bkBrowser() + ' lädt jedes Backup in deine Downloads. Zieh es von dort in deinen Ordner.');
+    $('bk-how').textContent = bkCanDir ? 'Lege am besten einen eigenen Ordner an, z. B. „pairo Backup“ in deinen Dokumenten.' : bkTouch() ? 'Wähle im Teilen-Menü „In Dateien sichern“.' : bkBrowser() + ' lädt das Backup in deine Downloads. Zieh es von dort in deinen Ordner. Fragt der Browser, ob pairo laden darf, erlaube es.'; }
   const bkBrowser = () => /Safari/.test(navigator.userAgent) && !/Chrom|Edg|Firefox/.test(navigator.userAgent) ? 'Safari' : 'Dein Browser';
   const bkTouch = () => navigator.maxTouchPoints > 1;
   function bkClear() { ['bk-pw', 'bk-pw2', 'bk-inpw', 'bk-text', 'bk-file'].forEach(id => { $(id).value = ''; }); $('bk-inpw-wrap').hidden = true; setMsg('bk-msg', ''); setMsg('bk-inmsg', ''); }
@@ -2268,7 +2246,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     if (bkTouch() && navigator.canShare) { const files = [new File([blob], bkName(), { type: 'application/json' })];
       if (navigator.canShare({ files })) try { await navigator.share({ files }); return bkDone('Backup erstellt'); } catch (e) { if (e && e.name === 'AbortError') throw bkStop('Abgebrochen. Es wurde kein Backup gespeichert.'); } }
     const url = URL.createObjectURL(blob), a = h('a'); a.href = url; a.download = bkName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
-    bkDone('Backup gemacht: ' + bkName()); }
+    bkDone('Backup liegt in deinen Downloads'); }
   const bkRun = () => bkGuard(() => bkRec.dir ? bkToDir(bkRec) : bkToFile(bkRec));
   $('btn-backup').addEventListener('click', bkOpen); $('bk-run').addEventListener('click', () => { if (bkRec) bkRun(); });
   $('bk-close').addEventListener('click', () => { $('backup').hidden = true; bkClear(); });
