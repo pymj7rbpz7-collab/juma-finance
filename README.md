@@ -42,7 +42,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 
 - **Übersicht:** auf einen Blick: Ausgaben des Monats mit Ring (Anteil an den Einnahmen) und Vergleich zum Vormonat, die letzten sieben Tage zum Antippen, Ausgaben nach Kategorie, Monatsverlauf gegen den Vormonat, letzte Einträge und Arbeitsweg.
 - **Einträge:** Ausgaben und Einnahmen in CHF und EUR, CSV-Import von der Bank, Suche über alle Monate.
-- **Planung:** Fixkosten und Verträge werden am gewählten Tag automatisch eingetragen, mit optionaler Kündigungsfrist. Dazu Budgets je Kategorie und Sparziele.
+- **Planung:** drei Ansichten. Fixkosten: was bis Monatsende noch frei ist, was noch kommt und was schon eingetragen ist, Kündigungsfristen und die teuersten Posten. Budgets: Stand je Kategorie und Festlegen mit dem üblichen Monatsbetrag. Sparziele mit Fortschritt.
 - **Prognose:** Die Übersicht zeigt, was nach den noch ausstehenden Fixkosten bis Monatsende frei bleibt.
 - **Kurse:** Apple, On, SpaceX, Tesla, Palantir, Bitcoin und Fetch.ai auf einer eigenen Seite, bei jedem Öffnen neu geladen. Die Kurse holt die Supabase-Funktion `kurse` (einmalig einspielen: `supabase functions deploy kurse --no-verify-jwt`).
 - **Tage:** Ausgaben pro Tag als Diagramm mit Durchschnitt, heutigen Ausgaben und dem höchsten Tag; ein Tipp auf einen Tag zeigt seine Einträge. Die Eintragsliste zeigt die Summe je Tag.
