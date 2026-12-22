@@ -53,7 +53,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 - **Steuern:** Einträge und Fixposten als Werbungskosten, Sonderausgaben, aussergewöhnliche Belastungen oder Schweizer Quellensteuer markieren; Jahresübersicht und CSV-Export.
 - **Dranbleiben:** Wochen-Rückblick, Hinweis am Abend, wenn heute nichts erfasst ist, und Sparquote.
 - **Arbeitsweg:** Fahrten im Kalender antippen, Fortschritt bis zum vollen Pendlerpauschale, Fahrtage im Jahr, Schätzung und CSV-Export.
-- **Mehr:** Wechselkurs (wird bei jedem Öffnen und stündlich aktualisiert, abschaltbar), eigene Kategorien und Konten mit Startsaldo, Sicherung als Datei oder Text, verschlüsselt mit einem eigenen Passwort. Die Übersicht erinnert einmal im Monat daran.
+- **Mehr:** Wechselkurs (wird bei jedem Öffnen und stündlich aktualisiert, abschaltbar), eigene Kategorien und Konten mit Startsaldo, Backup mit eigenem Passwort. Die Übersicht erinnert einmal pro Woche; ein Tipp auf „Backup“ schreibt die Datei in den gewählten Ordner (Chrome und Edge am Mac), sonst zu den Downloads oder über das Teilen-Menü.
 
 ## Gut zu wissen
 

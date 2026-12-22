@@ -860,7 +860,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         </div>
         <div class="actions">
           <button class="btn grow" id="btn-lists" type="button">Kategorien &amp; Konten</button>
-          <button class="btn grow" id="btn-backup" type="button">Sicherung</button>
+          <button class="btn grow" id="btn-backup" type="button">Backup</button>
           <button class="btn grow" id="btn-intro" type="button">Einführung ansehen</button>
         </div>
         <button class="btn" id="btn-logout" type="button" hidden>Abmelden</button>
@@ -904,22 +904,32 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       </section>
 
       <section class="panel stack" id="backup" hidden>
-        <div class="head"><h2>Sicherung</h2><button class="btn" id="bk-close" type="button">Schliessen</button></div>
-        <p class="hint">Alle Einträge und Einstellungen in einer Datei, geschützt mit einem eigenen Passwort. Schreibe es auf oder speichere es in deiner Passwort-App: Ohne dieses Passwort lässt sich die Sicherung nicht öffnen.</p>
+        <div class="head"><h2>Backup</h2><button class="btn" id="bk-close" type="button">Schliessen</button></div>
         <p class="hint" id="bk-last"></p>
-        <label class="field"><span>Passwort für die Sicherung</span><input type="password" id="bk-pw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <label class="field"><span>Passwort wiederholen</span><input type="password" id="bk-pw2" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <div class="actions">
-          <button class="btn grow" id="bk-down" type="button">Als Datei sichern</button>
-          <button class="btn grow" id="bk-copy" type="button">Kopieren</button>
+        <div class="stack" id="bk-on" hidden>
+          <p class="hint" id="bk-on-text"></p>
+          <button class="btn primary" id="bk-run" type="button">Backup jetzt machen</button>
+          <div class="actions"><button class="btn grow" id="bk-redir" type="button">Ordner ändern</button><button class="btn grow" id="bk-off" type="button">Neu einrichten</button></div>
         </div>
-        <h2>Sicherung einlesen</h2>
+        <div class="stack" id="bk-setup">
+          <p class="hint">Einmal einrichten, danach genügt ein Tipp pro Woche. Das Backup ist mit einem eigenen Passwort geschützt. Nimm nicht dein pairo-Passwort und schreibe es auf: Ohne dieses Passwort lässt sich das Backup nicht öffnen.</p>
+          <label class="field"><span>Passwort für das Backup</span><input type="password" id="bk-pw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <label class="field"><span>Passwort wiederholen</span><input type="password" id="bk-pw2" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <button class="btn primary" id="bk-dir" type="button">Ordner wählen und Backup machen</button>
+          <div class="actions">
+            <button class="btn grow" id="bk-down" type="button">Als Datei sichern</button>
+            <button class="btn grow" id="bk-copy" type="button">Kopieren</button>
+          </div>
+          <p class="hint" id="bk-how"></p>
+        </div>
+        <div class="msg" id="bk-msg" role="status"></div>
+        <h2>Backup einlesen</h2>
         <p class="hint">Einträge, die schon vorhanden sind, werden nicht doppelt angelegt.</p>
         <label class="field"><span>Datei wählen</span><input type="file" id="bk-file" accept=".json,application/json,text/plain"></label>
-        <label class="field"><span>oder kopierte Sicherung einfügen</span><textarea id="bk-text" spellcheck="false" autocomplete="off"></textarea></label>
-        <label class="field" id="bk-inpw-wrap" hidden><span>Passwort dieser Sicherung</span><input type="password" id="bk-inpw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label class="field"><span>oder kopiertes Backup einfügen</span><textarea id="bk-text" spellcheck="false" autocomplete="off"></textarea></label>
+        <label class="field" id="bk-inpw-wrap" hidden><span>Passwort dieses Backups</span><input type="password" id="bk-inpw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
         <button class="btn primary" id="bk-go" type="button">Einlesen</button>
-        <div class="msg" id="bk-msg" role="status"></div>
+        <div class="msg" id="bk-inmsg" role="status"></div>
       </section>
     </div>
 
@@ -988,7 +998,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
             <div class="head"><div><h2>Heute noch nichts erfasst</h2><p class="hint">Kurz nachtragen, solange du dich erinnerst.</p></div><button class="btn primary" id="nudge-add" type="button">Jetzt erfassen</button></div>
           </section>
           <section class="panel nudge d-full" id="bk-nudge" hidden>
-            <div class="head"><div><h2 id="bk-nudge-title">Zeit für eine Sicherung</h2><p class="hint" id="bk-nudge-text"></p></div><div class="actions"><button class="btn" id="bk-later" type="button">Später</button><button class="btn primary" id="bk-now" type="button">Jetzt sichern</button></div></div>
+            <div class="head"><div><h2 id="bk-nudge-title">Zeit für dein Backup</h2><p class="hint" id="bk-nudge-text"></p></div><div class="actions"><button class="btn" id="bk-later" type="button">Später</button><button class="btn primary" id="bk-now" type="button">Backup</button></div></div>
           </section>
           <section class="panel glance" id="g-month">
             <div class="seg wide" role="radiogroup" aria-label="Zeitraum"><input type="radio" name="gfl" id="gf-m" value="m" checked><label for="gf-m" id="gf-m-lab">Monat</label><input type="radio" name="gfl" id="gf-all" value="a"><label for="gf-all">Alles bisher</label></div>
@@ -1540,7 +1550,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     $('fx-form').reset(); $('goal-form').reset();
     if (unsub) { unsub(); unsub = null; } clearTimeout(idleTimer); clearTimeout(loadTimer);
     ['w-num', 'w-sub', 'w-verdict', 'w-parts', 'as-num', 'as-sub', 'as-trio', 'as-dist', 'db-num', 'db-sub', 'db-trio', 'pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-in-num', 'g-in-sub', 'g-note', 'list-in', 'st-in-num', 'st-in-sub', 'st-in-src', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-num', 'way-tiles', 'way-verdict', 'way-steps', 'way-cal', 'way-year', 'way-claim', 'way-route', 'list-cats', 'list-count', 'list-sum', 'list-cal', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
-    $('entry-form').reset(); closeImport(); $('dups').hidden = true; bkClear(); $('backup').hidden = true; setMsg('bk-msg', ''); setMore(false); setForm(false);
+    $('entry-form').reset(); closeImport(); $('dups').hidden = true; bkClear(); $('backup').hidden = true; bkRec = null; bkRecFor = ''; setMore(false); setForm(false);
     $('app').hidden = true; $('lock').hidden = false; lockState(meta ? 'unlock' : 'create');
   }
   function armIdle() { clearTimeout(idleTimer); if (key) idleTimer = setTimeout(lock, IDLE_MS); }
@@ -2194,57 +2204,83 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   $('q').addEventListener('input', () => { searchQ = $('q').value.trim().toLowerCase(); render(); });
 
   /* ---------- Sicherung ---------- */
-  // Verschlüsselt mit einem eigenen Passwort, damit die Datei auch dann hilft, wenn das App-Passwort vergessen ist
-  const BK_ITER = 600000;
-  async function backupText(pass) { const data = { app: 'juma-finance', v: 1, at: new Date().toISOString(), settings, months }, salt = crypto.getRandomValues(new Uint8Array(16)), k = await derive(pass, salt, BK_ITER), box = await seal(data, k);
-    if (JSON.stringify(await unseal(box, k)) !== JSON.stringify(data)) throw new Error('Prüfung'); // erst ausgeben, wenn sie sich wieder öffnen lässt
-    return JSON.stringify({ app: 'juma-finance', v: 2, enc: 'AES-GCM', at: data.at, salt: b64(salt), iter: BK_ITER, box }); }
-  function bkInfo() { const n = settings.bkAt ? -daysTo(settings.bkAt) : null; $('bk-last').textContent = n == null ? 'Noch keine Sicherung erstellt.' : 'Letzte Sicherung: ' + de(settings.bkAt) + (n === 0 ? ' (heute)' : n === 1 ? ' (gestern)' : ' (vor ' + n + ' Tagen)'); }
-  function bkClear() { ['bk-pw', 'bk-pw2', 'bk-inpw', 'bk-text', 'bk-file'].forEach(id => { $(id).value = ''; }); $('bk-inpw-wrap').hidden = true; }
-  function bkDone(t) { settings.bkAt = today(); settings.bkLater = ''; $('bk-pw').value = $('bk-pw2').value = ''; flush('settings'); render(); bkInfo(); setMsg('bk-msg', t); }
-  async function bkMake(out) { if (!key) return; const a = $('bk-pw').value;
-    if (a.length < 10) { $('bk-pw').focus(); return setMsg('bk-msg', 'Wähle ein Passwort mit mindestens 10 Zeichen, z. B. drei Wörter.', true); }
-    if (a !== $('bk-pw2').value) { $('bk-pw2').focus(); return setMsg('bk-msg', 'Die beiden Passwörter sind nicht gleich.', true); }
-    $('bk-down').disabled = $('bk-copy').disabled = true; setMsg('bk-msg', 'Sicherung wird verschlüsselt …');
-    try { const text = await backupText(a); if (key) await out(text); } catch (e) { if (key) setMsg('bk-msg', 'Die Sicherung konnte nicht erstellt werden. Versuche es noch einmal.', true); }
-    $('bk-down').disabled = $('bk-copy').disabled = false; }
-  $('btn-backup').addEventListener('click', () => { $('backup').hidden = false; setMsg('bk-msg', ''); bkInfo(); $('backup').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('bk-close').addEventListener('click', () => { $('backup').hidden = true; bkClear(); });
-  $('bk-down').addEventListener('click', () => bkMake(async text => { const name = 'pairo-sicherung-' + today() + '.json', blob = new Blob([text], { type: 'application/json' });
+  // Verschlüsselt mit einem eigenen Passwort, damit die Datei auch dann hilft, wenn das App-Passwort vergessen ist.
+  // Auf dem Gerät liegt danach nur der nicht auslesbare Schlüssel (nie das Passwort) und, in Chrome und Edge, der gewählte Ordner.
+  const BK_ITER = 600000, bkCanDir = typeof window.showDirectoryPicker === 'function' && !(navigator.maxTouchPoints > 1);
+  let bkRec = null, bkRecFor = '', bkBusy = false;
+  const bkUid = () => 'k:' + (user ? user.id : 'lokal'), bkName = () => 'pairo-backup-' + today() + '.json';
+  function bkDb(mode, fn) { return new Promise((res, rej) => { const o = indexedDB.open('pairo-backup', 1); o.onupgradeneeded = () => o.result.createObjectStore('k'); o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const db = o.result, t = db.transaction('k', mode), r = fn(t.objectStore('k')); t.oncomplete = () => { db.close(); res(r.result); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); }; }; }); }
+  async function bkLoad() { const id = bkUid(); if (bkRecFor === id) return; bkRecFor = id; bkRec = null; let r = null; try { r = await bkDb('readonly', st => st.get(id)); } catch (e) { /* dann ohne gemerkte Einrichtung */ }
+    if (!key || bkRecFor !== id || bkRec) return; bkRec = r || null; bkInfo(); if (tab === 'dash') renderBkNudge(); }
+  async function bkKeep(rec) { bkRec = rec; bkRecFor = bkUid(); try { await bkDb('readwrite', st => st.put(rec, bkUid())); return true; } catch (e) { return false; } }
+  async function bkKey(pass) { const salt = crypto.getRandomValues(new Uint8Array(16)); return { key: await derive(pass, salt, BK_ITER), salt: b64(salt), iter: BK_ITER }; }
+  async function backupText(rec) { const data = { app: 'juma-finance', v: 1, at: new Date().toISOString(), settings, months }, box = await seal(data, rec.key), back = await unseal(box, rec.key);
+    if (back.at !== data.at || Object.keys(back.months).some(m => back.months[m].length !== (months[m] || []).length)) throw new Error('Prüfung'); // erst ausgeben, wenn es sich wieder öffnen lässt
+    return JSON.stringify({ app: 'juma-finance', v: 2, enc: 'AES-GCM', at: data.at, salt: rec.salt, iter: rec.iter, box }); }
+  function bkInfo() { const n = settings.bkAt ? -daysTo(settings.bkAt) : null; $('bk-last').textContent = n == null ? 'Noch kein Backup gemacht.' : 'Letztes Backup: ' + de(settings.bkAt) + (n === 0 ? ' (heute)' : n === 1 ? ' (gestern)' : ' (vor ' + n + ' Tagen)');
+    $('bk-on').hidden = !bkRec; $('bk-setup').hidden = !!bkRec; $('bk-dir').hidden = !bkCanDir; $('bk-redir').hidden = !bkCanDir; $('bk-redir').textContent = bkRec && bkRec.dir ? 'Ordner ändern' : 'Ordner wählen';
+    $('bk-on-text').textContent = !bkRec ? '' : 'Eingerichtet. Jedes Backup kommt ' + (bkRec.dir ? 'in den Ordner „' + bkRec.dir.name + '“.' : bkTouch() ? 'über das Teilen-Menü dorthin, wo du es ablegst.' : 'zu deinen Downloads.');
+    $('bk-how').textContent = bkCanDir ? 'Lege am besten einen eigenen Ordner an, z. B. „pairo Backup“ in deinen Dokumenten.' : bkTouch() ? '' : 'Einen festen Ordner kann pairo nur in Chrome oder Edge am Mac beschreiben. Hier landet das Backup bei deinen Downloads.'; }
+  const bkTouch = () => navigator.maxTouchPoints > 1;
+  function bkClear() { ['bk-pw', 'bk-pw2', 'bk-inpw', 'bk-text', 'bk-file'].forEach(id => { $(id).value = ''; }); $('bk-inpw-wrap').hidden = true; setMsg('bk-msg', ''); setMsg('bk-inmsg', ''); }
+  function bkSay(t, err) { setMsg('bk-msg', t, err); if (t && $('backup').hidden) { if (err) bkOpen(); setMsg('bk-msg', t, err); if (!err) toast(t); } }
+  function bkDone(t) { settings.bkAt = today(); settings.bkLater = ''; $('bk-pw').value = $('bk-pw2').value = ''; flush('settings'); render(); bkInfo(); bkSay(t); }
+  function bkOpen() { setMore(true); $('backup').hidden = false; setMsg('bk-msg', ''); bkInfo(); bkLoad(); $('backup').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function bkPass() { const a = $('bk-pw').value;
+    if (a.length < 10) { $('bk-pw').focus(); setMsg('bk-msg', 'Wähle ein Passwort mit mindestens 10 Zeichen, z. B. drei Wörter.', true); return ''; }
+    if (a !== $('bk-pw2').value) { $('bk-pw2').focus(); setMsg('bk-msg', 'Die beiden Passwörter sind nicht gleich.', true); return ''; } return a; }
+  async function bkGuard(fn) { if (!key || bkBusy) return; bkBusy = true; const btns = ['bk-now', 'bk-run', 'bk-dir', 'bk-redir', 'bk-down', 'bk-copy', 'bk-off']; btns.forEach(id => { $(id).disabled = true; });
+    try { await fn(); } catch (e) { if (key) bkSay(e && e.say ? e.say : e && e.name === 'NotFoundError' ? 'Der Ordner wurde nicht gefunden. Tippe auf „Ordner ändern“ und wähle ihn neu.' : e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'pairo darf in diesen Ordner nicht schreiben. Erlaube es beim nächsten Mal oder wähle einen anderen.' : 'Das Backup hat nicht geklappt. Versuche es noch einmal.', true); }
+    bkBusy = false; btns.forEach(id => { $(id).disabled = false; }); }
+  const bkStop = say => Object.assign(new Error('Abbruch'), { say });
+  async function bkPick() { try { return await window.showDirectoryPicker({ id: 'pairo-backup', mode: 'readwrite', startIn: 'documents' }); } catch (e) { if (e && e.name === 'AbortError') throw bkStop('Kein Ordner gewählt. Es wurde kein Backup gemacht.'); throw e; } }
+  // Schreibt in den gewählten Ordner und liest die Datei zur Kontrolle zurück
+  async function bkToDir(rec) { const o = { mode: 'readwrite' }; if (await rec.dir.queryPermission(o) !== 'granted' && await rec.dir.requestPermission(o) !== 'granted') throw bkStop('Ohne deine Erlaubnis kann pairo nicht in den Ordner schreiben. Es wurde kein Backup gemacht.');
+    const text = await backupText(rec); if (!key) throw bkStop(''); const f = await rec.dir.getFileHandle(bkName(), { create: true }), w = await f.createWritable(); await w.write(text); await w.close();
+    if (await (await f.getFile()).text() !== text) throw new Error('Kontrolle'); bkDone('Backup im Ordner „' + rec.dir.name + '“ gespeichert'); }
+  async function bkToFile(rec) { const blob = new Blob([await backupText(rec)], { type: 'application/json' }); if (!key) return;
     // iPhone und iPad: über das Teilen-Menü in „Dateien“ sichern
-    if (navigator.maxTouchPoints > 1 && navigator.canShare) { const files = [new File([blob], name, { type: 'application/json' })];
-      if (navigator.canShare({ files })) try { await navigator.share({ files }); return bkDone('Sicherung erstellt und geschützt. Bewahre das Passwort getrennt davon auf.'); }
-        catch (e) { if (e && e.name === 'AbortError') return setMsg('bk-msg', 'Abgebrochen. Es wurde keine Sicherung gespeichert.', true); } }
-    const url = URL.createObjectURL(blob), a = h('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
-    bkDone('Sicherung erstellt und geschützt. Sie liegt bei deinen Downloads.'); }));
-  $('bk-copy').addEventListener('click', () => bkMake(async text => {
-    try { await navigator.clipboard.writeText(text); } catch (e) { $('bk-text').value = text; $('bk-text').focus(); $('bk-text').select(); return setMsg('bk-msg', 'Kopieren ist hier nicht erlaubt. Der Text steht unten, markiert zum Kopieren.'); }
-    bkDone('Geschützte Sicherung kopiert. Füge sie jetzt an einem sicheren Ort ein.'); }));
+    if (bkTouch() && navigator.canShare) { const files = [new File([blob], bkName(), { type: 'application/json' })];
+      if (navigator.canShare({ files })) try { await navigator.share({ files }); return bkDone('Backup erstellt'); } catch (e) { if (e && e.name === 'AbortError') throw bkStop('Abgebrochen. Es wurde kein Backup gespeichert.'); } }
+    const url = URL.createObjectURL(blob), a = h('a'); a.href = url; a.download = bkName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
+    bkDone('Backup erstellt, es liegt bei deinen Downloads'); }
+  const bkRun = () => bkGuard(() => bkRec.dir ? bkToDir(bkRec) : bkToFile(bkRec));
+  $('btn-backup').addEventListener('click', bkOpen); $('bk-run').addEventListener('click', () => { if (bkRec) bkRun(); });
+  $('bk-close').addEventListener('click', () => { $('backup').hidden = true; bkClear(); });
+  $('bk-dir').addEventListener('click', () => { const pass = bkPass(); if (!pass) return; bkGuard(async () => { const dir = await bkPick(); setMsg('bk-msg', 'Backup wird verschlüsselt …'); const rec = Object.assign(await bkKey(pass), { dir }); await bkToDir(rec);
+    if (!await bkKeep(rec)) { bkInfo(); setMsg('bk-msg', 'Backup gespeichert. Dieser Browser kann sich den Ordner aber nicht merken.', true); } else bkInfo(); }); });
+  $('bk-redir').addEventListener('click', () => bkGuard(async () => { const rec = Object.assign({}, bkRec, { dir: await bkPick() }); await bkToDir(rec); await bkKeep(rec); bkInfo(); }));
+  $('bk-down').addEventListener('click', () => { const pass = bkPass(); if (!pass) return; bkGuard(async () => { setMsg('bk-msg', 'Backup wird verschlüsselt …'); const rec = Object.assign(await bkKey(pass), { dir: null }); await bkToFile(rec); await bkKeep(rec); bkInfo(); }); });
+  $('bk-copy').addEventListener('click', () => { const pass = bkPass(); if (!pass) return; bkGuard(async () => { const text = await backupText(await bkKey(pass)); if (!key) return;
+    try { await navigator.clipboard.writeText(text); } catch (e) { $('bk-text').value = text; $('bk-text').focus(); $('bk-text').select(); throw bkStop('Kopieren ist hier nicht erlaubt. Der Text steht unten, markiert zum Kopieren.'); }
+    bkDone('Geschütztes Backup kopiert. Füge es jetzt an einem sicheren Ort ein.'); }); });
+  $('bk-off').addEventListener('click', () => bkGuard(async () => { await bkDb('readwrite', st => st.delete(bkUid())); bkRec = null; bkInfo(); setMsg('bk-msg', 'Wähle ein neues Passwort. Ältere Backups öffnest du weiterhin mit dem alten.'); }));
   function bkParse() { try { return JSON.parse($('bk-text').value); } catch (e) { return null; } }
   function bkAskPw() { const o = bkParse(), enc = !!(o && o.enc); $('bk-inpw-wrap').hidden = !enc; return enc; }
   $('bk-text').addEventListener('input', bkAskPw);
-  // Erinnerung einmal im Monat, frühestens zwei Wochen nach dem ersten Eintrag
-  function renderBkNudge() { const td = today(); let first = td; for (const m in months) for (const e of months[m]) if (e.d < first) first = e.d;
-    const n = settings.bkAt ? -daysTo(settings.bkAt) : null, due = n == null ? -daysTo(first) >= 14 : n >= 30;
-    $('bk-nudge').hidden = !key || !due || (settings.bkLater || '') > td || !$('dash-nudge').hidden;
-    $('bk-nudge-text').textContent = n == null ? 'Vergisst du dein Passwort, sind deine Daten ohne Sicherung verloren.' : 'Die letzte ist ' + n + ' Tage alt.'; }
-  $('bk-now').addEventListener('click', () => { setMore(true); $('btn-backup').click(); $('bk-pw').focus({ preventScroll: true }); });
-  $('bk-later').addEventListener('click', () => { settings.bkLater = dayShift(today(), 7); flush('settings'); render(); toast('Ich erinnere dich in einer Woche wieder'); });
+  // Erinnerung einmal pro Woche; der Knopf macht das Backup direkt, sobald es eingerichtet ist
+  function renderBkNudge() { bkLoad(); const td = today(); let first = td; for (const m in months) for (const e of months[m]) if (e.d < first) first = e.d;
+    const n = settings.bkAt ? -daysTo(settings.bkAt) : null, due = n == null ? -daysTo(first) >= 7 : n >= 7;
+    $('bk-nudge').hidden = !key || !due || (settings.bkLater || '') > td;
+    $('bk-nudge-text').textContent = (n == null ? 'Vergisst du dein Passwort, sind deine Daten ohne Backup verloren.' : 'Das letzte ist ' + n + ' Tage alt.') + (bkRec && bkRec.dir ? ' Es kommt in den Ordner „' + bkRec.dir.name + '“.' : ''); }
+  $('bk-now').addEventListener('click', () => { if (bkRec) return bkRun(); bkOpen(); $('bk-pw').focus({ preventScroll: true }); });
+  $('bk-later').addEventListener('click', () => { settings.bkLater = dayShift(today(), 1); flush('settings'); render(); toast('Ich erinnere dich morgen wieder'); });
   $('bk-file').addEventListener('change', async () => { const f = $('bk-file').files[0]; if (!f) return;
-    if (f.size > 20 * 1024 * 1024) return setMsg('bk-msg', 'Die Datei ist grösser als 20 MB.', true);
-    try { $('bk-text').value = await f.text(); const enc = bkAskPw(); setMsg('bk-msg', enc ? 'Datei geladen. Gib das Passwort dieser Sicherung ein.' : 'Datei geladen. Tippe auf Einlesen.'); if (enc) $('bk-inpw').focus(); } catch (e) { setMsg('bk-msg', 'Die Datei konnte nicht gelesen werden.', true); } });
+    if (f.size > 20 * 1024 * 1024) return setMsg('bk-inmsg', 'Die Datei ist grösser als 20 MB.', true);
+    try { $('bk-text').value = await f.text(); const enc = bkAskPw(); setMsg('bk-inmsg', enc ? 'Datei geladen. Gib das Passwort dieses Backups ein.' : 'Datei geladen. Tippe auf Einlesen.'); if (enc) $('bk-inpw').focus(); } catch (e) { setMsg('bk-inmsg', 'Die Datei konnte nicht gelesen werden.', true); } });
   $('bk-go').addEventListener('click', async () => { if (!key) return; const o = bkParse();
-    if (!o) return setMsg('bk-msg', 'Das ist keine gültige Sicherung. Füge den ganzen kopierten Text ein oder wähle die Datei.', true);
-    if (!o.enc) return bkImport(o); // ältere, ungeschützte Sicherung
-    bkAskPw(); const pass = $('bk-inpw').value; if (!pass) { $('bk-inpw').focus(); return setMsg('bk-msg', 'Gib das Passwort dieser Sicherung ein.', true); }
-    if (!(Number.isInteger(o.iter) && o.iter >= 100000 && o.iter <= 2000000) || typeof o.salt !== 'string' || !o.box) return setMsg('bk-msg', 'Die Sicherung ist beschädigt oder unvollständig.', true);
-    $('bk-go').disabled = true; setMsg('bk-msg', 'Sicherung wird geöffnet …'); let d = null;
+    if (!o) return setMsg('bk-inmsg', 'Das ist kein gültiges Backup. Füge den ganzen kopierten Text ein oder wähle die Datei.', true);
+    if (!o.enc) return bkImport(o); // älteres, ungeschütztes Backup
+    bkAskPw(); const pass = $('bk-inpw').value; if (!pass) { $('bk-inpw').focus(); return setMsg('bk-inmsg', 'Gib das Passwort dieses Backups ein.', true); }
+    if (!(Number.isInteger(o.iter) && o.iter >= 100000 && o.iter <= 2000000) || typeof o.salt !== 'string' || !o.box) return setMsg('bk-inmsg', 'Das Backup ist beschädigt oder unvollständig.', true);
+    $('bk-go').disabled = true; setMsg('bk-inmsg', 'Backup wird geöffnet …'); let d = null;
     try { d = await unseal(o.box, await derive(pass, unb64(o.salt), o.iter)); } catch (e) { /* falsches Passwort oder beschädigt */ }
     $('bk-go').disabled = false; if (!key) return;
-    if (!d) { $('bk-inpw').select(); return setMsg('bk-msg', 'Das Passwort stimmt nicht, oder die Datei ist beschädigt.', true); }
+    if (!d) { $('bk-inpw').select(); return setMsg('bk-inmsg', 'Das Passwort stimmt nicht, oder die Datei ist beschädigt.', true); }
     bkImport(d); });
   function bkImport(o) {
-    if (!o || typeof o !== 'object' || !o.months || typeof o.months !== 'object') return setMsg('bk-msg', 'In dieser Sicherung sind keine Einträge.', true);
+    if (!o || typeof o !== 'object' || !o.months || typeof o.months !== 'object') return setMsg('bk-inmsg', 'In diesem Backup sind keine Einträge.', true);
     const S = (v, max) => String(v == null ? '' : v).slice(0, max), isYm = v => /^\d{4}-\d{2}$/.test(v || ''), isD = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
     const have = new Set(), touched = new Set(); let n = 0, dup = 0, bad = 0;
     for (const m in months) for (const e of months[m]) have.add(e.id);
@@ -2281,7 +2317,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     }
     listSig = ''; budSig = ''; touched.forEach(m => flush('m-' + m)); flush('settings'); render(); renderLists(true);
     bkClear();
-    setMsg('bk-msg', (n === 1 ? '1 Eintrag' : n + ' Einträge') + ' übernommen' + (dup ? ', ' + dup + ' schon vorhanden' : '') + (bad ? ', ' + bad + ' ungültige übersprungen' : '') + '.');
+    setMsg('bk-inmsg', (n === 1 ? '1 Eintrag' : n + ' Einträge') + ' übernommen' + (dup ? ', ' + dup + ' schon vorhanden' : '') + (bad ? ', ' + bad + ' ungültige übersprungen' : '') + '.');
   }
 
   /* ---------- Übersicht (Dashboard) ---------- */
