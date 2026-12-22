@@ -690,6 +690,28 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 .mrow b { font-weight: 600; } .mrow .num { font-weight: 600; text-align: right; } .mrow small { font-size: 12px; color: var(--muted); } .mrow small:last-child { text-align: right; } .mrow .chip { margin: 0; }
 .chgrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 14px; }
 .chgrow b { display: block; font-weight: 500; } .chgrow small { font-size: 12px; color: var(--muted); } .chgrow .num { font-weight: 600; white-space: nowrap; }
+/* Kalender für Einträge und Arbeitsweg */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal > small { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+.cal button { border: 0; padding: 0; min-height: 46px; border-radius: 12px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; line-height: 1.2; transition: transform 100ms ease-out; }
+.cal button:active { transform: scale(0.94); } .cal button small { font-size: 10px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: 0; } .cal button:disabled { opacity: 0.4; cursor: default; transform: none; }
+.cal button.today { box-shadow: inset 0 0 0 2px var(--muted); } .cal button.sel { box-shadow: inset 0 0 0 2.5px var(--ink); } .cal button.we { background: color-mix(in srgb, var(--fill) 55%, transparent); color: var(--muted); }
+.cal button.on { background: var(--accent); color: var(--on-accent); font-weight: 700; } .cal button.on svg { width: 18px; height: 18px; }
+/* Einträge */
+.fbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .fbar #q { margin: 0; }
+.fchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); } .fchips::-webkit-scrollbar { display: none; }
+.fchips button { flex: none; border: 0; border-radius: 999px; background: var(--fill); padding: 4px 14px 4px 5px; display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 36px; } .fchips .cico { width: 27px; height: 27px; border-radius: 50%; } .fchips .cico svg { width: 15px; height: 15px; }
+.fchips button[aria-pressed="true"] { background: var(--thumb); box-shadow: var(--shadow-thumb), inset 0 0 0 2px var(--accent); font-weight: 600; }
+.lsum { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; } .lsum .num { font-size: 19px; font-weight: 700; } .lsum .hint { font-size: 13px; }
+#list .day { font-weight: 600; color: var(--ink); padding-top: 20px; } #list .day:first-child { padding-top: 0; } #list .day .dt { font-family: var(--font-display); }
+@media (max-width: 999.98px) { #tab-list > .col { order: 1; } #tab-list > #list-card { order: 2; } }
+@media (min-width: 600px) { .fbar { grid-template-columns: minmax(0, 1fr) 330px; } .fbar .fchips, .fbar .lsum { grid-column: 1 / -1; } .fchips { flex-wrap: wrap; } }
+@media (min-width: 1000px) { #tab-list { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } #tab-list > .col { position: sticky; top: 20px; } }
+/* Arbeitsweg */
+.steps { position: relative; height: 14px; border-radius: 7px; background: var(--fill); margin: 2px 0 26px; } .steps > i { display: block; height: 100%; border-radius: 7px; background: var(--accent); } .steps > i.full { background: var(--pos); }
+.steps u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: 0.55; } .steps small { position: absolute; top: 20px; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; } .steps small:last-child { transform: translateX(-100%); }
+#way-today { align-self: start; }
+@media (max-width: 599.98px) { #way-today { width: 100%; } .cal button { min-height: 44px; } }
 /* Vermögen */
 .asrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px auto; gap: 2px 12px; align-items: center; width: calc(100% + 16px); margin-inline: -8px; padding: 11px 8px; border: 0; border-radius: 16px; background: none; text-align: left; }
 .asrow:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); } .asrow b { display: block; font-weight: 500; overflow-wrap: anywhere; } .asrow small { font-size: 12px; color: var(--muted); display: block; }
@@ -971,15 +993,24 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
           </section>
         </div>
 
-        <section class="panel" id="tab-list" hidden>
-          <input type="search" id="q" placeholder="Suchen in allen Monaten" aria-label="Einträge suchen" autocomplete="off" enterkeyhint="search">
-          <div class="seg wide" role="radiogroup" aria-label="Einträge filtern">
-            <input type="radio" name="lf" id="lf-all" value="all" checked><label for="lf-all">Alle</label>
-            <input type="radio" name="lf" id="lf-out" value="out"><label for="lf-out">Ausgaben</label>
-            <input type="radio" name="lf" id="lf-in" value="in"><label for="lf-in">Einnahmen</label>
+        <div class="stv" id="tab-list" hidden>
+          <section class="panel glance full">
+            <div class="fbar">
+              <input type="search" id="q" placeholder="Suchen in allen Monaten" aria-label="Einträge suchen" autocomplete="off" enterkeyhint="search">
+              <div class="seg wide" role="radiogroup" aria-label="Einträge filtern">
+                <input type="radio" name="lf" id="lf-all" value="all" checked><label for="lf-all">Alle</label>
+                <input type="radio" name="lf" id="lf-out" value="out"><label for="lf-out">Ausgaben</label>
+                <input type="radio" name="lf" id="lf-in" value="in"><label for="lf-in">Einnahmen</label>
+              </div>
+              <div class="fchips" id="list-cats" role="group" aria-label="Nach Kategorie filtern"></div>
+              <div class="lsum"><span class="hint" id="list-count"></span><span class="num" id="list-sum"></span></div>
+            </div>
+          </section>
+          <section class="panel clip" id="list-card"><div id="list"></div></section>
+          <div class="col">
+            <section class="panel glance" id="list-calc"><div class="head"><h2 id="list-cal-title"></h2><button class="btn" id="list-clear" type="button">Filter aufheben</button></div><div class="cal" id="list-cal"></div><p class="hint">Je kräftiger, desto mehr ausgegeben. Tippe auf einen Tag, um nur ihn zu sehen.</p></section>
           </div>
-          <div id="list"></div>
-        </section>
+        </div>
 
         <div class="stack" id="tab-stats" hidden>
           <div class="seg wide st-tabs" role="radiogroup" aria-label="Ansicht der Auswertung">
@@ -1074,10 +1105,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         </div>
 
         <div class="stack" id="tab-way" hidden>
-          <section class="panel stack">
-            <div class="head"><h2 id="way-title">Arbeitsweg</h2><div id="tx-actions"><button class="btn" id="way-edit" type="button">Strecke</button><button class="btn" id="way-csv" type="button">Als CSV exportieren</button></div></div>
-            <p class="hint" id="way-route"></p>
-            <form id="way-form" class="stack box" autocomplete="off" hidden>
+            <form id="way-form" class="panel stack full" autocomplete="off" hidden>
               <div class="two">
                 <label class="field"><span>Von (Wohnung)</span><input type="text" id="way-from" maxlength="40" placeholder="z. B. Buchs SG"></label>
                 <label class="field"><span>Nach (Arbeit)</span><input type="text" id="way-to" maxlength="40" placeholder="z. B. Götzis"></label>
@@ -1099,14 +1127,20 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
               </div>
               <div class="msg" id="way-msg" role="status"></div>
             </form>
-            <div class="daystats" id="way-tiles"></div>
-            <div class="tablewrap" id="way-tablewrap"><table class="cmp" id="way-table"></table></div>
-            <p class="hint" id="way-days-lab"></p>
-            <div class="chips" id="way-days"></div>
-            <div class="wayadd"><input type="date" id="way-date" aria-label="Datum der Fahrt"><button class="btn" id="way-add" type="button">Fahrt eintragen</button></div>
-            <div class="msg" id="way-msg2" role="status"></div>
-            <p class="hint">Schätzung nach den österreichischen Sätzen 2026: volles Pendlerpauschale ab 11 Fahrten im Monat, zwei Drittel ab 8, ein Drittel ab 4. Der Pendlereuro beträgt 6 € pro km einfacher Strecke und Jahr. Kilometergeld gibt es für den Arbeitsweg in der Regel nicht. Keine Steuerberatung.</p>
-          </section>
+          <section class="panel glance" id="way-empty"><h2>Deine Strecke einrichten</h2><p class="hint">Trage Start, Ziel und Kilometer einmal ein. Danach erfasst du jede Fahrt mit einem Tipp und siehst, was dir fürs Pendeln zusteht.</p><button class="btn primary" id="way-setup" type="button">Strecke einrichten</button></section>
+          <div class="stv" id="way-main">
+            <section class="panel glance full">
+              <div class="st-sum"><div><h2 id="way-title">Fahrten</h2><span class="g-big num" id="way-num"></span><p class="hint" id="way-route"></p></div><div class="g-trio" id="way-tiles"></div></div>
+              <p class="g-verdict" id="way-verdict"></p>
+              <div class="steps" id="way-steps" role="img"></div>
+              <button class="btn" id="way-today" type="button"></button>
+            </section>
+            <section class="panel glance"><div class="head"><h2 id="way-cal-title"></h2><button class="btn" id="way-edit" type="button">Strecke</button></div><div class="cal" id="way-cal"></div><p class="hint">Tippe auf einen Tag, um eine Fahrt einzutragen oder zu entfernen.</p></section>
+            <div class="col">
+              <section class="panel glance"><h2 id="way-year-title"></h2><div id="way-year"></div><p class="hint">Fahrtage pro Monat. Ab der Linie gibt es das volle Pendlerpauschale. Tippe auf einen Monat, um ihn zu öffnen.</p></section>
+              <section class="panel glance"><div class="head"><h2 id="way-claim-title"></h2><button class="btn" id="way-csv" type="button">Als CSV exportieren</button></div><div id="way-claim"></div><div class="msg" id="way-msg2" role="status"></div><p class="hint" id="way-law"></p></section>
+            </div>
+          </div>
         </div>
 
         <div class="stack" id="tab-plan" hidden>
@@ -1221,7 +1255,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   let months = {}, settings = DEF();
   let seen = {}, busy = {}, dirty = {}, applyChain = Promise.resolve();
   let view = ym(new Date()), editing = null, idleTimer = null, loadTimer = null;
-  let tab = 'dash', listFilter = 'all', formOpen = false, imp = null, resizeT;
+  let tab = 'dash', listFilter = 'all', listCat = '', listDay = '', formOpen = false, imp = null, resizeT;
   let stv = 'm', wov = 'o', plv = 'f', budAll = false, dashDay = '', selDay = '', searchQ = '', synced = false, noticed = false, listSig = '', listsSig = '', budSig = '', fxEdit = null, goalEdit = null;
 
   /* ---------- Hilfen ---------- */
@@ -1462,10 +1496,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     closeIntro(false);
     key = null; months = {}; seen = {}; editing = null; settings = DEF(); selDay = '';
     synced = false; noticed = false; searchQ = ''; dashDay = ''; listSig = ''; listsSig = ''; budSig = ''; fxEdit = null; goalEdit = null;
-    $('q').value = ''; stv = 'm'; $('stt-m').checked = true; wov = 'o'; $('wov-o').checked = true; plv = 'f'; $('plv-f').checked = true; budAll = false; $('lists').hidden = true; $('backup').hidden = true; $('bk-text').value = ''; $('fx-form').hidden = true; $('goal-form').hidden = true; $('as-form').hidden = true; $('dash-nudge').hidden = true; $('way-form').hidden = true; $('way-date').value = '';
+    $('q').value = ''; listCat = listDay = ''; listFilter = 'all'; $('lf-all').checked = true; stv = 'm'; $('stt-m').checked = true; wov = 'o'; $('wov-o').checked = true; plv = 'f'; $('plv-f').checked = true; budAll = false; $('lists').hidden = true; $('backup').hidden = true; $('bk-text').value = ''; $('fx-form').hidden = true; $('goal-form').hidden = true; $('as-form').hidden = true; $('dash-nudge').hidden = true; $('way-form').hidden = true;
     $('fx-form').reset(); $('goal-form').reset();
     if (unsub) { unsub(); unsub = null; } clearTimeout(idleTimer); clearTimeout(loadTimer);
-    ['w-num', 'w-sub', 'w-verdict', 'w-parts', 'as-num', 'as-sub', 'as-trio', 'as-dist', 'db-num', 'db-sub', 'db-trio', 'pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-tiles', 'way-table', 'way-days', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
+    ['w-num', 'w-sub', 'w-verdict', 'w-parts', 'as-num', 'as-sub', 'as-trio', 'as-dist', 'db-num', 'db-sub', 'db-trio', 'pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-num', 'way-tiles', 'way-verdict', 'way-steps', 'way-cal', 'way-year', 'way-claim', 'way-route', 'list-cats', 'list-count', 'list-sum', 'list-cal', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
     $('entry-form').reset(); closeImport(); $('dups').hidden = true; setMore(false); setForm(false);
     $('app').hidden = true; $('lock').hidden = false; lockState(meta ? 'unlock' : 'create');
   }
@@ -1544,7 +1578,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   $('m-next').addEventListener('click', () => { view = shift(view, 1); render(); });
   ['tab-d', 'tab-a', 'tab-b', 'tab-c', 'tab-e', 'tab-f', 'tab-g'].forEach(id => $(id).addEventListener('change', () => { tab = $(id).value; render(); }));
   ['lf-all', 'lf-out', 'lf-in'].forEach(id => $(id).addEventListener('change', () => { listFilter = $(id).value; render(); }));
-  window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (key && (tab === 'stats' || tab === 'dash' || tab === 'worth')) render(); }, 150); });
+  window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (key && (tab === 'stats' || tab === 'dash' || tab === 'worth' || tab === 'way')) render(); }, 150); });
   $('rate').addEventListener('change', () => {
     const r = Number($('rate').value.trim().replace(',', '.'));
     if (!isFinite(r) || r < 0.5 || r > 2) { toast('Der Kurs muss zwischen 0.5 und 2 liegen.'); $('rate').value = rateFor(view).toFixed(4); return; }
@@ -1595,7 +1629,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     else { rt.textContent = ''; rt.className = 'lab rate'; }
     $('tab-list').hidden = tab !== 'list'; $('tab-stats').hidden = tab !== 'stats'; $('tab-plan').hidden = tab !== 'plan'; $('tab-dash').hidden = tab !== 'dash'; $('tab-worth').hidden = tab !== 'worth'; $('tab-way').hidden = tab !== 'way'; $('tab-quotes').hidden = tab !== 'quotes';
     // Kurse hängen an keinem Monat; der Arbeitsweg zeigt nur Fahrten, ohne Ausgaben und Währungswahl
-    document.querySelector('.summary').hidden = tab === 'quotes' || tab === 'way' || tab === 'dash' || tab === 'stats' || tab === 'plan' || tab === 'worth'; document.querySelector('.monthbar').hidden = tab === 'quotes' || tab === 'dash' || tab === 'worth';
+    document.querySelector('.summary').hidden = true; // jede Seite hat ihre eigenen Kennzahlen
+    document.querySelector('.monthbar').hidden = tab === 'quotes' || tab === 'dash' || tab === 'worth';
     document.querySelector('.seg.show').hidden = tab === 'way';
     $('page-title').textContent = { dash: 'Übersicht', list: 'Einträge', stats: 'Auswertung', plan: 'Planung', worth: 'Vermögen', way: 'Arbeitsweg', quotes: 'Kurse' }[tab];
     syncLists(); renderFree(base, t); renderLists();
@@ -1612,13 +1647,23 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       return;
     }
 
-    const host = $('list'), q = searchQ; let pool = list;
+    const host = $('list'), q = searchQ, slots = catSlots(base); let pool = list; if (listDay.slice(0, 7) !== view || q) listDay = '';
     if (q) { const q2 = q.replace(',', '.'); pool = [];
       for (const m in months) for (const e of months[m]) {
         const hay = (e.cat + ' ' + e.acc + ' ' + (e.note || '') + ' ' + (e.tax ? TAXN[e.tax] || '' : '') + ' ' + (e.a / 100).toFixed(2) + ' ' + de(e.d)).toLowerCase();
         if (hay.includes(q) || hay.includes(q2)) pool.push(e); } }
-    const shown = listFilter === 'all' ? pool.slice() : pool.filter(e => (e.t === 'in') === (listFilter === 'in'));
-    if (!shown.length) { host.replaceChildren(h('div', 'empty', q ? 'Keine Treffer für „' + $('q').value.trim() + '“ in allen Monaten.'
+    renderListCal(base, list, !!q);
+    if (listDay) pool = pool.filter(e => e.d === listDay);
+    const typed = pool.filter(e => listFilter === 'all' || (e.t === 'in') === (listFilter === 'in')), cnt = {}; typed.forEach(e => { cnt[e.cat] = (cnt[e.cat] || 0) + 1; }); if (listCat && !cnt[listCat]) cnt[listCat] = 0;
+    $('list-cats').hidden = Object.keys(cnt).length < 2 && !listCat;
+    $('list-cats').replaceChildren(...Object.entries(cnt).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c, n]) => { const b = h('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(c === listCat));
+      b.append(catIcon(c, slots[c], incats().includes(c) && !cats().includes(c)), document.createTextNode(c + ' ' + n)); b.addEventListener('click', () => { listCat = listCat === c ? '' : c; render(); }); return b; }));
+    const shown = typed.filter(e => !listCat || e.cat === listCat), z = { oc: 0, oe: 0, ic: 0, ie: 0, o: 0, i: 0 };
+    for (const e of shown) { const k = e.t === 'in' ? 'i' : 'o'; z[k + (e.c === 'EUR' ? 'e' : 'c')] += e.a; z[k] += conv(e.a, e.c, e.d.slice(0, 7), base); }
+    const amt = k => isSplit() ? moneyText(z[k + 'c'], z[k + 'e']) : fmt(Math.round(z[k]), base), hasO = z.oc || z.oe, hasI = z.ic || z.ie;
+    $('list-count').textContent = shown.length + (shown.length === 1 ? ' Eintrag' : ' Einträge') + (listCat ? ' · ' + listCat : '') + (listDay ? ' · ' + dayLabel(view, Number(listDay.slice(8))) : q ? ' in allen Monaten' : ' im ' + monthName(view)) + (hasO && hasI ? ' · Einnahmen +' + amt('i') : '');
+    $('list-sum').textContent = hasO ? amt('o') : hasI ? '+' + amt('i') : ''; $('list-sum').className = 'num' + (!hasO && hasI ? ' pos' : ''); $('list-clear').hidden = !listDay && !listCat;
+    if (!shown.length) { host.replaceChildren(h('div', 'empty', q ? 'Keine Treffer für „' + $('q').value.trim() + '“ in allen Monaten.' : listDay || listCat ? 'Mit diesem Filter gibt es keine Einträge.'
       : list.length ? 'Keine ' + (listFilter === 'in' ? 'Einnahmen' : 'Ausgaben') + ' im ' + monthName(view) + '.'
       : 'Noch keine Einträge im ' + monthName(view) + '. Erfasse den ersten Betrag über das Plus.')); return; }
     shown.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
@@ -1634,14 +1679,24 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     for (const e of shown) {
       if (e.d !== lastDay) { lastDay = e.d; const [y, mo, d] = e.d.split('-').map(Number), hd = h('div', 'day');
         hd.append(h('span', null, dayFmt.format(new Date(y, mo - 1, d))), h('span', 'dt', dayTot(e.d))); frag.append(hd); }
-      const row = h('button', 'row'), what = h('span'); row.type = 'button';
+      const row = h('button', 'row ic'), what = h('span'); row.type = 'button';
       row.setAttribute('aria-label', e.cat + ', ' + fmt(e.a, e.c) + ', ändern');
       what.append(h('b', null, e.cat), h('small', null, sub(e)));
-      row.append(what, amtEl(e)); row.addEventListener('click', () => edit(e)); frag.append(row);
+      row.append(catIcon(e.cat, slots[e.cat], e.t === 'in'), what, amtEl(e)); row.addEventListener('click', () => edit(e)); frag.append(row);
     }
     if (more) frag.append(h('div', 'empty', more + ' weitere Treffer. Verfeinere die Suche.'));
     host.replaceChildren(frag);
   }
+  // Monatskalender: Montag zuerst; cell(tag, datum) liefert Klasse, Inhalt und Zustand
+  function calGrid(host, m, cell, tap) { const [y, mo] = m.split('-').map(Number), lead = (new Date(y, mo - 1, 1).getDay() + 6) % 7, td = today(), out = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(t => h('small', null, t));
+    for (let i = 0; i < lead; i++) out.push(h('span'));
+    for (let d = 1; d <= dim(m); d++) { const id = m + '-' + String(d).padStart(2, '0'), b = h('button'), c = cell(d, id); b.type = 'button'; b.className = (c.cls || '') + (id === td ? ' today' : ''); b.append(...c.nodes); b.disabled = !!c.off; b.title = c.label; b.setAttribute('aria-label', c.label); b.setAttribute('aria-pressed', String(!!c.on)); if (c.bg) b.style.background = c.bg; b.dataset.day = d; b.addEventListener('click', () => tap(id)); out.push(b); }
+    const f = document.activeElement, fd = host.contains(f) ? f.dataset.day : null; host.replaceChildren(...out); if (fd) { const n = host.querySelector('[data-day="' + fd + '"]'); if (n) n.focus({ preventScroll: true }); } }
+  function renderListCal(base, list, searching) { $('list-calc').hidden = searching; if (searching) return; $('list-cal-title').textContent = monthName(view);
+    const d = dayData(view, base), v = d.map(x => x.b).filter(x => x > 0).sort((a, b) => a - b), ref = v.length ? v[Math.floor((v.length - 1) * 0.85)] : 1, has = new Set(list.map(e => e.d));
+    calGrid($('list-cal'), view, (n, id) => { const x = d[n - 1].b, a = x > 0 ? 12 + 43 * Math.min(1, x / ref) : 0; return { cls: id === listDay ? 'sel' : '', on: id === listDay, off: !has.has(id), bg: a ? 'color-mix(in srgb, var(--accent) ' + Math.round(a) + '%, transparent)' : '', nodes: [document.createTextNode(n), ...(x > 0 ? [h('small', null, nf0.format(Math.round(x / 100)))] : [])], label: dayLabel(view, n) + ': ' + (x > 0 ? f0(x, base) : 'keine Ausgaben') }; },
+      id => { listDay = listDay === id ? '' : id; render(); }); }
+  $('list-clear').addEventListener('click', () => { listDay = listCat = ''; render(); });
 
   /* ---------- Verlaufsdiagramm ---------- */
   const NS = 'http://www.w3.org/2000/svg';
@@ -2759,12 +2814,12 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
       mkTile('Dieses Jahr', txt(yn + (yn === 1 ? ' Tag' : ' Tage')), nfKm.format(yn * w.km * 2) + ' km'));
     host.replaceChildren(h('p', 'hint', wayRoute(w)), btn, tiles);
   }
-  function wayEdit(open) { const w = settings.way || {}; $('way-form').hidden = !open; if (!open) return;
+  function wayEdit(open) { const w = settings.way || {}; $('way-form').hidden = !open; $('way-empty').hidden = !!wayCfg() || open; if (!open) return;
     $('way-from').value = w.from || ''; $('way-to').value = w.to || ''; $('way-km').value = w.km ? String(w.km).replace('.', ',') : '';
     $('way-pt-yes').checked = !!w.pt; $('way-pt-no').checked = !w.pt; $('way-rate').value = (w.rate != null ? w.rate : 0.5).toFixed(2); setMsg('way-msg', '');
     $('way-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   $('way-edit').addEventListener('click', () => wayEdit($('way-form').hidden));
-  $('way-cancel').addEventListener('click', () => wayEdit(false));
+  $('way-cancel').addEventListener('click', () => { wayEdit(false); render(); });
   $('way-form').addEventListener('submit', ev => { ev.preventDefault(); if (!key) return;
     const from = $('way-from').value.trim(), to = $('way-to').value.trim(), km = parseNum($('way-km').value), rate = parseNum($('way-rate').value);
     if (!from || !to) return setMsg('way-msg', 'Gib Start und Ziel ein, z. B. Buchs SG und Götzis.', true);
@@ -2772,32 +2827,33 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     if (!(rate >= 0 && rate <= 5)) { $('way-rate').focus(); return setMsg('way-msg', 'Der Satz muss zwischen 0 und 5 Euro pro km liegen.', true); }
     settings.way = { from, to, km: Math.round(km * 10) / 10, pt: $('way-pt-yes').checked, rate: Math.round(rate * 100) / 100 };
     wayEdit(false); flush('settings'); render(); toast('Strecke gespeichert'); });
-  $('way-add').addEventListener('click', () => { const d = $('way-date').value; if (!key) return;
-    if (!wayCfg()) return setMsg('way-msg2', 'Richte zuerst die Strecke ein.', true);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return setMsg('way-msg2', 'Wähle ein Datum.', true);
-    if (wdays().includes(d)) return setMsg('way-msg2', 'Der ' + de(d) + ' ist schon eingetragen.', true);
-    setMsg('way-msg2', ''); waySet(d, true); toast('Fahrt am ' + de(d) + ' eingetragen'); });
-  function renderWay() { const y = view.slice(0, 4), w = wayCfg(); $('way-title').textContent = 'Arbeitsweg ' + y;
-    if (!$('way-date').value) $('way-date').value = today();
-    if (!w) { $('way-tiles').replaceChildren(); $('way-tablewrap').hidden = true; $('way-days').replaceChildren();
-      $('way-route').textContent = 'Noch keine Strecke eingerichtet. Tippe auf „Strecke“, um Start, Ziel und Kilometer einzutragen.'; return; }
-    const ys = wayYear(y), n = ys.reduce((s, x) => s + x.n, 0), km = n * w.km * 2, pp = ys.reduce((s, x) => s + x.pp, 0), pe = ys.reduce((s, x) => s + x.pe, 0), full = ppYear(w);
-    $('way-route').textContent = wayRoute(w) + ' · öffentlicher Verkehr ' + (w.pt ? 'zumutbar (kleines Pendlerpauschale)' : 'nicht zumutbar (grosses Pendlerpauschale)');
-    $('way-tiles').replaceChildren(
-      mkTile('Fahrten ' + y, txt(n + (n === 1 ? ' Tag' : ' Tage')), nfKm.format(km) + ' km hin und zurück'),
-      mkTile('Pendlerpauschale', txt(fmt(Math.round(pp), 'EUR')), full ? 'volles Jahr ' + fmt(full, 'EUR') + ' · mindert das steuerpflichtige Einkommen' : 'für diese Strecke kein Anspruch'),
-      mkTile('Pendlereuro', txt(fmt(Math.round(pe), 'EUR')), 'volles Jahr ' + fmt(Math.round(PEURO * w.km), 'EUR') + ' · wird direkt von der Steuer abgezogen'),
-      mkTile('Kilometer × Satz', txt(fmt(Math.round(km * w.rate * 100), 'EUR')), w.rate.toFixed(2).replace('.', ',') + ' € pro km · nur falls dein Arbeitgeber Kilometergeld zahlt'));
-    const used = ys.filter(x => x.n); $('way-tablewrap').hidden = !used.length;
-    const hr = h('tr'); ['Monat', 'Tage', 'km', 'Anspruch', 'Pendlerpauschale', 'Pendlereuro'].forEach((t, i) => hr.append(h('th', i ? 'r' : null, t)));
-    const fx = f => f === 1 ? 'voll' : f > 0.5 ? '2/3' : f > 0 ? '1/3' : 'keiner';
-    $('way-table').replaceChildren(hr, ...used.map(x => { const tr = h('tr', x.m === view ? 'on' : null);
-      tr.append(h('td', null, monthName(x.m)), h('td', 'r', String(x.n)), h('td', 'r', nfKm.format(x.km)), h('td', 'r', fx(x.f)), h('td', 'r', fmt(Math.round(x.pp), 'EUR')), h('td', 'r', fmt(Math.round(x.pe), 'EUR')));
-      tr.addEventListener('click', () => { view = x.m; render(); }); return tr; }));
-    const wf = new Intl.DateTimeFormat('de-CH', { weekday: 'short', day: 'numeric' }), md = wdays().filter(d => d.slice(0, 7) === view);
-    $('way-days-lab').textContent = md.length ? 'Fahrten im ' + monthName(view) + ' (antippen zum Entfernen)' : 'Im ' + monthName(view) + ' noch keine Fahrt eingetragen.';
-    $('way-days').replaceChildren(...md.map(d => { const [yy, mo, dd] = d.split('-').map(Number), b = h('button', 'chipbtn', wf.format(new Date(yy, mo - 1, dd)) + '  ×'); b.type = 'button';
-      b.setAttribute('aria-label', 'Fahrt am ' + de(d) + ' entfernen'); b.addEventListener('click', () => { waySet(d, false); toast('Fahrt am ' + de(d) + ' entfernt'); }); return b; }));
+  $('way-setup').addEventListener('click', () => wayEdit(true));
+  function wayToggle(d) { const on = wdays().includes(d); waySet(d, !on); toast(on ? 'Fahrt am ' + de(d) + ' entfernt' : 'Fahrt am ' + de(d) + ' eingetragen: ' + nfKm.format(wayCfg().km * 2) + ' km'); }
+  $('way-today').addEventListener('click', () => wayToggle(today()));
+  function tage(n) { return n + (n === 1 ? ' Tag' : ' Tage'); }
+  function renderWay() { const y = view.slice(0, 4), w = wayCfg(), td = today(); $('way-empty').hidden = !!w || !$('way-form').hidden; $('way-main').hidden = !w; if (!w) return;
+    const ys = wayYear(y), mo = ys[Number(view.slice(5, 7)) - 1], n = ys.reduce((s, x) => s + x.n, 0), km = n * w.km * 2, pp = ys.reduce((s, x) => s + x.pp, 0), pe = ys.reduce((s, x) => s + x.pe, 0), full = ppYear(w), cur = view === td.slice(0, 7), mw = monthWord(view);
+    $('way-title').textContent = 'Fahrten im ' + monthName(view); $('way-num').textContent = tage(mo.n); $('way-route').textContent = wayRoute(w);
+    $('way-tiles').replaceChildren(trio('Kilometer', txt(nfKm.format(mo.km)), 'hin und zurück'), trio('Im Jahr ' + y, txt(tage(n)), nfKm.format(km) + ' km'), trio('Volle Monate', txt(ys.filter(x => x.f === 1).length + ' von ' + ys.filter(x => x.n).length), 'mit 11 oder mehr Fahrten'));
+    const next = [4, 8, 11].find(t => mo.n < t), lvl = mo.n >= 11 ? 'das volle' : mo.n >= 8 ? 'zwei Drittel vom' : mo.n >= 4 ? 'ein Drittel vom' : '', names = { 4: 'ein Drittel', 8: 'zwei Drittel', 11: 'das volle Pendlerpauschale' };
+    $('way-verdict').hidden = !full; $('way-verdict').replaceChildren(h('i', mo.n >= 11 ? 'pos' : '', mo.n >= 11 ? '✓' : '→'), h('span', null, mo.n >= 11 ? 'Im ' + mw + ' hast du das volle Pendlerpauschale erreicht.' : (lvl ? 'Im ' + mw + ' ' + lvl + ' Pendlerpauschale. ' : '') + (cur || !lvl ? 'Noch ' + (next - mo.n) + (next - mo.n === 1 ? ' Fahrt' : ' Fahrten') + ' bis ' + names[next] + '.' : '')));
+    const st = $('way-steps'), i = h('i', mo.n >= 11 ? 'full' : ''); st.hidden = !full; i.style.width = Math.min(1, mo.n / 11) * 100 + '%'; st.setAttribute('aria-label', mo.n + ' von 11 Fahrten für das volle Pendlerpauschale'); st.replaceChildren(i, ...[4, 8].map(t => { const u = h('u'); u.style.left = t / 11 * 100 + '%'; return u; }), ...[[4, '4 = ⅓'], [8, '8 = ⅔'], [11, '11 = voll']].map(([t, l]) => { const e = h('small', null, l); e.style.left = t / 11 * 100 + '%'; return e; }));
+    const on = wdays().includes(td), b = $('way-today'); b.hidden = !cur; b.className = 'btn' + (on ? '' : ' primary'); b.textContent = on ? 'Heute eingetragen · Rückgängig' : 'Heute zur Arbeit gefahren';
+    $('way-cal-title').textContent = monthName(view); const set = new Set(wdays());
+    calGrid($('way-cal'), view, (d, id) => { const o = set.has(id), wk = (new Date(...view.split('-').map((v, k) => v - k), d).getDay() + 6) % 7 > 4, c = [document.createTextNode(d)]; if (o) { const g = sv('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); g.append(sv('path', { d: ICO['Mobilität'] })); c.push(g); }
+      return { cls: o ? 'on' : wk ? 'we' : '', on: o, off: id > td && !o, nodes: c, label: dayLabel(view, d) + (o ? ': Fahrt eingetragen' : ': keine Fahrt') }; }, wayToggle);
+    /* Jahr */
+    $('way-year-title').textContent = 'Dein Jahr ' + y; const host = $('way-year'), W = Math.max(250, host.clientWidth || 480), H = 170, T = 18, B = 22, top = Math.max(15, ...ys.map(x => x.n)), sl = W / 12, bw = Math.min(26, sl * 0.62), Y = v => T + (H - T - B) * (1 - v / top), g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': 'Fahrtage pro Monat ' + y }); g.style.display = 'block';
+    g.append(sv('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), stroke: 'var(--line)' }));
+    if (full) g.append(sv('line', { x1: 0, x2: W, y1: Y(11), y2: Y(11), stroke: 'var(--ink)', 'stroke-opacity': 0.5, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    ys.forEach((x, k) => { const cx = sl * (k + 0.5), sel = x.m === view; if (sel) g.append(sv('rect', { x: sl * k + 1, y: 2, width: sl - 2, height: H - 2, rx: 6, fill: 'var(--sunken)' }));
+      if (x.n) g.append(sv('rect', { x: cx - bw / 2, y: Y(x.n), width: bw, height: Y(0) - Y(x.n), rx: 4, fill: 'var(--accent)', 'fill-opacity': x.f === 1 ? 1 : 0.5 }), sv('text', { x: cx, y: Y(x.n) - 5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: 'var(--ink)', stroke: 'var(--bg)', 'stroke-width': 4, 'paint-order': 'stroke' }, String(x.n)));
+      g.append(sv('text', { x: cx, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }, monthName(x.m, true).replace('.', '').slice(0, 3))); });
+    ys.forEach((x, k) => { const r = sv('rect', { x: sl * k, y: 0, width: sl, height: H, fill: 'transparent', style: 'cursor:pointer', 'data-m': x.m }); r.append(sv('title', {}, monthName(x.m) + ': ' + tage(x.n) + ', ' + nfKm.format(x.km) + ' km')); r.addEventListener('click', () => { view = x.m; render(); }); g.append(r); }); host.replaceChildren(g);
+    /* Anspruch */
+    $('way-claim-title').textContent = 'Was dir ' + y + ' zusteht'; const line = (nm, v, mx, note) => { const el = h('div', 'catrow'), m = h('div', 'meter'), f = h('i'); el.style.gridTemplateColumns = 'minmax(0, 1fr) auto'; m.style.gridColumn = '1 / -1'; f.style.width = (mx ? Math.min(1, v / mx) : 0) * 100 + '%'; f.style.background = 'var(--accent)'; m.append(f); const sm = h('small', null, note); sm.style.gridColumn = '1 / -1'; el.append(h('b', null, nm), h('span', 'num', fmt(Math.round(v), 'EUR')), ...(mx ? [m] : []), sm); return el; };
+    $('way-claim').replaceChildren(line('Pendlerpauschale', pp, full, full ? 'von ' + f0(full, 'EUR') + ' im vollen Jahr · senkt dein steuerpflichtiges Einkommen' : 'für diese Strecke kein Anspruch'), line('Pendlereuro', pe, PEURO * w.km, 'von ' + f0(PEURO * w.km, 'EUR') + ' im vollen Jahr · wird direkt von der Steuer abgezogen'), line('Kilometergeld', km * w.rate * 100, 0, 'bei ' + w.rate.toFixed(2).replace('.', ',') + ' € pro km · nur falls dein Arbeitgeber es zahlt'));
+    $('way-law').textContent = 'Schätzung nach den österreichischen Sätzen 2026' + (y !== '2026' ? ', auch für ' + y : '') + ', ' + (w.pt ? 'kleines Pendlerpauschale (öffentlicher Verkehr zumutbar)' : 'grosses Pendlerpauschale (öffentlicher Verkehr nicht zumutbar)') + '. Keine Steuerberatung.';
   }
   $('way-csv').addEventListener('click', () => { if (!key) return; const y = view.slice(0, 4), w = wayCfg(), ds = wdays().filter(d => d.slice(0, 4) === y);
     if (!w || !ds.length) return setMsg('way-msg2', 'Für ' + y + ' gibt es noch keine Fahrten.', true);

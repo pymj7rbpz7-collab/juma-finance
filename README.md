@@ -41,7 +41,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 ## Funktionen
 
 - **Übersicht:** auf einen Blick: Ausgaben des Monats mit Ring (Anteil an den Einnahmen) und Vergleich zum Vormonat, die letzten sieben Tage zum Antippen, Ausgaben nach Kategorie, Monatsverlauf gegen den Vormonat, letzte Einträge und Arbeitsweg.
-- **Einträge:** Ausgaben und Einnahmen in CHF und EUR, CSV-Import von der Bank, Suche über alle Monate.
+- **Einträge:** Ausgaben und Einnahmen in CHF und EUR mit Kategorie-Symbolen, Summe zu jeder Suche und jedem Filter, Monatskalender nach Höhe der Ausgaben eingefärbt, CSV-Import von der Bank.
 - **Planung:** drei Ansichten. Fixkosten: was bis Monatsende noch frei ist, was noch kommt und was schon eingetragen ist, Kündigungsfristen und die teuersten Posten. Budgets: Stand je Kategorie und Festlegen mit dem üblichen Monatsbetrag. Sparziele mit Fortschritt.
 - **Prognose:** Die Übersicht zeigt, was nach den noch ausstehenden Fixkosten bis Monatsende frei bleibt.
 - **Kurse:** Apple, On, SpaceX, Tesla, Palantir, Bitcoin und Fetch.ai auf einer eigenen Seite, bei jedem Öffnen neu geladen. Die Kurse holt die Supabase-Funktion `kurse` (einmalig einspielen: `supabase functions deploy kurse --no-verify-jwt`).
@@ -50,6 +50,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 - **Vermögen:** drei Ansichten. Überblick: Nettovermögen heute mit Verlauf, Zusammensetzung, Notgroschen und Konten. Anlagen: Werte mit Entwicklung, Verteilung und Hinweis auf veraltete Stände. Schulden: Restschuld, Tilgungsfortschritt und Raten.
 - **Steuern:** Einträge und Fixposten als Werbungskosten, Sonderausgaben, aussergewöhnliche Belastungen oder Schweizer Quellensteuer markieren; Jahresübersicht und CSV-Export.
 - **Dranbleiben:** Wochen-Rückblick, Hinweis am Abend, wenn heute nichts erfasst ist, und Sparquote.
+- **Arbeitsweg:** Fahrten im Kalender antippen, Fortschritt bis zum vollen Pendlerpauschale, Fahrtage im Jahr, Schätzung und CSV-Export.
 - **Mehr:** Wechselkurs (wird bei jedem Öffnen und stündlich aktualisiert, abschaltbar), eigene Kategorien und Konten mit Startsaldo, Sicherung als Datei oder Text.
 
 ## Gut zu wissen
