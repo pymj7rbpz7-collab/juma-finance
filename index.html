@@ -518,8 +518,6 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 #tx-actions { display: flex; gap: 8px; align-items: center; }
 @media (min-width: 600px) { .dash > .d-full { grid-column: 1 / -1; } }
 @media (min-width: 1000px) {
-  #tab-worth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-  #tab-worth > .full { grid-column: 1 / -1; }
 }
 
 
@@ -692,6 +690,13 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 .mrow b { font-weight: 600; } .mrow .num { font-weight: 600; text-align: right; } .mrow small { font-size: 12px; color: var(--muted); } .mrow small:last-child { text-align: right; } .mrow .chip { margin: 0; }
 .chgrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 14px; }
 .chgrow b { display: block; font-weight: 500; } .chgrow small { font-size: 12px; color: var(--muted); } .chgrow .num { font-weight: 600; white-space: nowrap; }
+/* Vermögen */
+.asrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 72px auto; gap: 2px 12px; align-items: center; width: calc(100% + 16px); margin-inline: -8px; padding: 11px 8px; border: 0; border-radius: 16px; background: none; text-align: left; }
+.asrow:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); } .asrow b { display: block; font-weight: 500; overflow-wrap: anywhere; } .asrow small { font-size: 12px; color: var(--muted); display: block; }
+.asrow .num { text-align: right; font-weight: 600; white-space: nowrap; } .asrow small.old { color: var(--danger); } .asrow svg.spark { width: 72px; height: 30px; display: block; }
+@media (max-width: 599.98px) { .asrow { grid-template-columns: 30px minmax(0, 1fr) 46px auto; gap: 2px 9px; } .asrow svg.spark { width: 46px; height: 20px; } .asrow .num { font-size: 14px; } }
+.band { position: relative; height: 12px; border-radius: 6px; background: var(--fill); margin: 4px 0 28px; } .band s { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--pos) 26%, transparent); }
+.band i { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); } .band small { position: absolute; top: 18px; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; } .band small:first-of-type { transform: none; } .band small:last-of-type { transform: translateX(-100%); }
 /* Planung */
 .split { display: flex; gap: 2px; height: 22px; } .split i { display: block; min-width: 3px; } .split i:first-child { border-radius: 6px 0 0 6px; } .split i:last-child { border-radius: 0 6px 6px 0; } .split i:only-child { border-radius: 6px; }
 .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; font-size: 13px; }
@@ -1014,12 +1019,11 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         </div>
 
         <div class="stack" id="tab-worth" hidden>
-          <section class="panel stack full">
-            <h2>Nettovermögen</h2>
-            <div class="daystats" id="w-tiles"></div>
-            <div id="w-chart" class="chart"></div>
-            <p class="hint" id="w-note"></p>
-          </section>
+          <div class="seg wide st-tabs" role="radiogroup" aria-label="Ansicht des Vermögens">
+            <input type="radio" name="wov" id="wov-o" value="o" checked><label for="wov-o">Überblick</label>
+            <input type="radio" name="wov" id="wov-a" value="a"><label for="wov-a">Anlagen</label>
+            <input type="radio" name="wov" id="wov-d" value="d"><label for="wov-d">Schulden</label>
+          </div>
           <form id="as-form" class="panel stack full" autocomplete="off" hidden>
             <h2 id="as-title">Neue Anlage</h2>
             <label class="field"><span>Name</span><input type="text" id="as-name" maxlength="60"></label>
@@ -1037,23 +1041,28 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
             <button class="btn warn" id="as-delete" type="button" hidden>Löschen</button>
             <div class="msg" id="as-msg" role="status"></div>
           </form>
-          <section class="panel stack">
-            <h2>Konten</h2>
-            <div id="w-acc"></div>
-            <p class="hint">Aus Startsaldo und Einträgen berechnet. Den Startsaldo legst du unter Mehr > Kategorien & Konten fest.</p>
-          </section>
-          <section class="panel stack">
-            <h2>Notgroschen</h2>
-            <div id="w-emergency"></div>
-          </section>
-          <section class="panel stack clip">
-            <div class="head"><h2>Anlagen</h2><button class="btn" id="as-add" type="button">Hinzufügen</button></div>
-            <div id="as-list"></div>
-          </section>
-          <section class="panel stack clip">
-            <div class="head"><h2>Schulden & Kredite</h2><button class="btn" id="db-add" type="button">Hinzufügen</button></div>
-            <div id="db-list"></div>
-          </section>
+          <div class="stv" id="wo-o">
+            <section class="panel glance full">
+              <div class="st-sum"><div><h2>Dein Nettovermögen heute</h2><span class="g-big num" id="w-num"></span><p class="hint" id="w-sub"></p></div><div class="g-trio" id="w-tiles"></div></div>
+              <p class="g-verdict" id="w-verdict"></p>
+              <div class="g-line" id="w-chart"></div>
+              <p class="hint" id="w-note"></p>
+            </section>
+            <section class="panel glance"><h2>Woraus es besteht</h2><div id="w-parts"></div></section>
+            <div class="col">
+              <section class="panel glance"><h2>Notgroschen</h2><div id="w-emergency"></div></section>
+              <section class="panel stack"><div class="head"><h2>Konten</h2><button class="btn" id="w-start" type="button">Startsaldo</button></div><div id="w-acc"></div><p class="hint">Berechnet aus Startsaldo und deinen Einträgen.</p></section>
+            </div>
+          </div>
+          <div class="stv" id="wo-a" hidden>
+            <section class="panel glance full" id="as-sumc"><div class="st-sum"><div><h2>Anlagen heute</h2><span class="g-big num" id="as-num"></span><p class="hint" id="as-sub"></p></div><div class="g-trio" id="as-trio"></div></div></section>
+            <section class="panel glance"><div class="head"><h2>Deine Anlagen</h2><button class="btn" id="as-add" type="button">Hinzufügen</button></div><div id="as-list"></div><p class="hint" id="as-hint">Tippe auf eine Anlage, um den Wert nachzutragen. Einzahlungen zählen bei der Veränderung mit.</p></section>
+            <section class="panel glance" id="as-distc"><h2>Verteilung</h2><div id="as-dist"></div></section>
+          </div>
+          <div class="stv" id="wo-d" hidden>
+            <section class="panel glance full" id="db-sumc"><div class="st-sum"><div><h2>Restschuld heute</h2><span class="g-big num" id="db-num"></span><p class="hint" id="db-sub"></p></div><div class="g-trio" id="db-trio"></div></div></section>
+            <section class="panel glance full"><div class="head"><h2>Deine Kredite</h2><button class="btn" id="db-add" type="button">Hinzufügen</button></div><div id="db-list"></div></section>
+          </div>
         </div>
 
         <div class="stack" id="tab-quotes" hidden>
@@ -1213,7 +1222,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   let seen = {}, busy = {}, dirty = {}, applyChain = Promise.resolve();
   let view = ym(new Date()), editing = null, idleTimer = null, loadTimer = null;
   let tab = 'dash', listFilter = 'all', formOpen = false, imp = null, resizeT;
-  let stv = 'm', plv = 'f', budAll = false, dashDay = '', selDay = '', searchQ = '', synced = false, noticed = false, listSig = '', listsSig = '', budSig = '', fxEdit = null, goalEdit = null;
+  let stv = 'm', wov = 'o', plv = 'f', budAll = false, dashDay = '', selDay = '', searchQ = '', synced = false, noticed = false, listSig = '', listsSig = '', budSig = '', fxEdit = null, goalEdit = null;
 
   /* ---------- Hilfen ---------- */
   function ym(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -1453,10 +1462,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     closeIntro(false);
     key = null; months = {}; seen = {}; editing = null; settings = DEF(); selDay = '';
     synced = false; noticed = false; searchQ = ''; dashDay = ''; listSig = ''; listsSig = ''; budSig = ''; fxEdit = null; goalEdit = null;
-    $('q').value = ''; stv = 'm'; $('stt-m').checked = true; plv = 'f'; $('plv-f').checked = true; budAll = false; $('lists').hidden = true; $('backup').hidden = true; $('bk-text').value = ''; $('fx-form').hidden = true; $('goal-form').hidden = true; $('as-form').hidden = true; $('dash-nudge').hidden = true; $('way-form').hidden = true; $('way-date').value = '';
+    $('q').value = ''; stv = 'm'; $('stt-m').checked = true; wov = 'o'; $('wov-o').checked = true; plv = 'f'; $('plv-f').checked = true; budAll = false; $('lists').hidden = true; $('backup').hidden = true; $('bk-text').value = ''; $('fx-form').hidden = true; $('goal-form').hidden = true; $('as-form').hidden = true; $('dash-nudge').hidden = true; $('way-form').hidden = true; $('way-date').value = '';
     $('fx-form').reset(); $('goal-form').reset();
     if (unsub) { unsub(); unsub = null; } clearTimeout(idleTimer); clearTimeout(loadTimer);
-    ['pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-tiles', 'way-table', 'way-days', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
+    ['w-num', 'w-sub', 'w-verdict', 'w-parts', 'as-num', 'as-sub', 'as-trio', 'as-dist', 'db-num', 'db-sub', 'db-trio', 'pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-tiles', 'way-table', 'way-days', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
     $('entry-form').reset(); closeImport(); $('dups').hidden = true; setMore(false); setForm(false);
     $('app').hidden = true; $('lock').hidden = false; lockState(meta ? 'unlock' : 'create');
   }
@@ -1586,7 +1595,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     else { rt.textContent = ''; rt.className = 'lab rate'; }
     $('tab-list').hidden = tab !== 'list'; $('tab-stats').hidden = tab !== 'stats'; $('tab-plan').hidden = tab !== 'plan'; $('tab-dash').hidden = tab !== 'dash'; $('tab-worth').hidden = tab !== 'worth'; $('tab-way').hidden = tab !== 'way'; $('tab-quotes').hidden = tab !== 'quotes';
     // Kurse hängen an keinem Monat; der Arbeitsweg zeigt nur Fahrten, ohne Ausgaben und Währungswahl
-    document.querySelector('.summary').hidden = tab === 'quotes' || tab === 'way' || tab === 'dash' || tab === 'stats' || tab === 'plan'; document.querySelector('.monthbar').hidden = tab === 'quotes' || tab === 'dash';
+    document.querySelector('.summary').hidden = tab === 'quotes' || tab === 'way' || tab === 'dash' || tab === 'stats' || tab === 'plan' || tab === 'worth'; document.querySelector('.monthbar').hidden = tab === 'quotes' || tab === 'dash' || tab === 'worth';
     document.querySelector('.seg.show').hidden = tab === 'way';
     $('page-title').textContent = { dash: 'Übersicht', list: 'Einträge', stats: 'Auswertung', plan: 'Planung', worth: 'Vermögen', way: 'Arbeitsweg', quotes: 'Kurse' }[tab];
     syncLists(); renderFree(base, t); renderLists();
@@ -2557,6 +2566,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   /* ---------- Vermögen ---------- */
   const KINDS = { depot: 'Depot & ETFs', krypto: 'Krypto', vorsorge: 'Vorsorge', sonst: 'Sonstiges', debt: 'Kredit / Schulden' };
   let asEdit = null;
+  const KC = { konten: 1, depot: 2, vorsorge: 3, krypto: 4, sonst: 5, debt: 0 };
+  Object.assign(ICO, { konten: 'M4 9l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16', depot: 'M4 18l5-6 4 3 7-9M15 6h5v5', vorsorge: ICO.Versicherung, krypto: 'M9 5h5a3.5 3.5 0 0 1 0 7H9zM9 12h6a3.5 3.5 0 0 1 0 7H9zM9 5v14M11 3v2M11 19v2', debt: 'M4 7h16v11H4zM4 11h16M7 15h3' });
   function assetsAll() { return Array.isArray(settings.assets) ? settings.assets : []; }
   function monthEnd(m) { return m + '-' + String(dim(m)).padStart(2, '0'); }
   function lastVal(x, d) { let v = null; for (const p of x.vals || []) if (p.d <= d && (!v || p.d >= v.d)) v = p; return v; }
@@ -2580,25 +2591,26 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   function worthSeries(base, n) { const now = ym(new Date()), td = today(), first = firstMonth(), ms = [];
     for (let m = now, i = 0; i < n && m >= first; i++, m = shift(m, -1)) ms.unshift(m);
     return ms.map(m => ({ m, v: netOf(worthAt(m === now ? td : monthEnd(m)), m, base) })); }
+  function setWov(v) { wov = v; $('wov-' + v).checked = true; render(); }
+  ['o', 'a', 'd'].forEach(v => $('wov-' + v).addEventListener('change', () => { asClose(); setWov(v); }));
+  $('w-start').addEventListener('click', () => { if ($('extras').hidden) $('btn-more').click(); $('btn-lists').click(); });
   function drawWorth(base) {
-    const host = $('w-chart'), W = Math.max(260, host.clientWidth || 600), H = 210, L = 48, R = 14, T = 16, B = 24;
-    const pts = worthSeries(base, W < 460 ? 6 : 12), n = pts.length;
-    let lo = Math.min(0, ...pts.map(p => p.v)), hi = Math.max(0, ...pts.map(p => p.v));
-    hi = hi > 0 ? niceMax(hi / 100) * 100 : 0; lo = lo < 0 ? -niceMax(-lo / 100) * 100 : 0; if (hi === lo) hi = 100000;
-    const y = v => T + (H - T - B) * (hi - v) / (hi - lo), x = i => n > 1 ? L + (W - L - R) * i / (n - 1) : (L + W - R) / 2;
-    const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': 'Nettovermögen am Monatsende' + (isSplit() ? ', umgerechnet in CHF' : ' in ' + base) });
+    const host = $('w-chart'), W = Math.max(260, host.clientWidth || 600), H = 220, L = 44, R = 14, T = 16, B = 24, pts = worthSeries(base, W < 460 ? 6 : 12), n = pts.length;
+    if (n < 2) return host.replaceChildren(h('div', 'empty', 'Der Verlauf erscheint, sobald es zwei Monate zum Vergleichen gibt.'));
+    let lo = Math.min(0, ...pts.map(p => p.v)), hi = Math.max(0, ...pts.map(p => p.v)); hi = hi > 0 ? niceMax(hi / 100) * 100 : 0; lo = lo < 0 ? -niceMax(-lo / 100) * 100 : 0; if (hi === lo) hi = 100000;
+    const y = v => T + (H - T - B) * (hi - v) / (hi - lo), x = i => L + (W - L - R) * i / (n - 1), g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': 'Nettovermögen am Monatsende' + (isSplit() ? ', umgerechnet in CHF' : ' in ' + base) });
     for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, yy = Math.round(y(v)) + 0.5;
-      svg.append(sv('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: 'var(--line)', 'stroke-width': v === 0 && lo < 0 ? 1.5 : 1 }),
-        sv('text', { x: L - 6, y: yy + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, (v < 0 ? '−' : '') + tick(Math.abs(v) / 100))); }
-    const P = pts.map((p, i) => [x(i), y(p.v)]), z = y(0);
-    if (n > 1) { svg.append(sv('path', { d: 'M' + P[0][0] + ' ' + z + P.map(q => ' L' + q[0] + ' ' + q[1]).join('') + ' L' + P[n - 1][0] + ' ' + z + ' Z', fill: 'var(--accent)', 'fill-opacity': 0.14 }),
-        sv('polyline', { points: P.map(q => q.join(',')).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })); }
-    const every = n > 8 && W < 700 ? 2 : 1;
-    pts.forEach((p, i) => { const last = i === n - 1;
-      svg.append(sv('circle', { cx: P[i][0], cy: P[i][1], r: last ? 5 : 3, fill: 'var(--accent)', stroke: last ? 'var(--surface)' : 'none', 'stroke-width': last ? 2 : 0 }));
-      if (last || (n - 1 - i) % every === 0) svg.append(sv('text', { x: P[i][0], y: H - 6, 'text-anchor': i === 0 && n > 1 ? 'start' : last && n > 1 ? 'end' : 'middle', 'font-size': 11,
-        'font-weight': last ? 600 : 400, fill: last ? 'var(--ink)' : 'var(--muted)' }, last ? 'heute' : monthName(p.m, true).replace('.', ''))); });
-    host.replaceChildren(svg);
+      g.append(sv('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: 'var(--line)', 'stroke-width': 1 }), sv('text', { x: L - 6, y: yy + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, (v < 0 ? '−' : '') + tick(Math.abs(v) / 100))); }
+    if (lo < 0) g.append(sv('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: 'var(--muted)', 'stroke-width': 1.5 }));
+    const P = pts.map((p, i) => [x(i), y(p.v)]), ln = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' '), lab = (p, i) => i === n - 1 ? 'heute' : monthName(p.m, true).replace('.', '');
+    g.append(sv('path', { d: ln + ' L' + P[n - 1][0] + ' ' + y(0) + ' L' + P[0][0] + ' ' + y(0) + ' Z', fill: 'var(--accent)', 'fill-opacity': 0.13 }), sv('path', { d: ln, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }),
+      sv('circle', { cx: P[n - 1][0], cy: P[n - 1][1], r: 5, fill: 'var(--accent)', stroke: 'var(--bg)', 'stroke-width': 2 }));
+    const every = n > 8 && W < 700 ? 2 : 1; pts.forEach((p, i) => { const last = i === n - 1; if (last || (n - 1 - i) % every === 0) g.append(sv('text', { x: P[i][0], y: H - 6, 'text-anchor': i === 0 ? 'start' : last ? 'end' : 'middle', 'font-size': 11, 'font-weight': last ? 600 : 400, fill: last ? 'var(--ink)' : 'var(--muted)' }, lab(p, i))); });
+    const hair = sv('line', { y1: T, y2: H - B, stroke: 'var(--ink)', 'stroke-opacity': 0.4, visibility: 'hidden' }), tip = h('div', 'g-tip'); tip.hidden = true; g.append(hair);
+    const hide = () => { tip.hidden = true; hair.setAttribute('visibility', 'hidden'); }, mv = ev => { const r = g.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((ev.clientX - r.left) * W / r.width - L) / (W - L - R) * (n - 1))));
+      hair.setAttribute('x1', P[i][0]); hair.setAttribute('x2', P[i][0]); hair.setAttribute('visibility', 'visible'); tip.replaceChildren(h('b', null, i === n - 1 ? 'Heute' : 'Ende ' + monthName(pts[i].m)), h('div', null, sfmt(Math.round(pts[i].v), base)));
+      tip.hidden = false; const px = P[i][0] * r.width / W; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, px < r.width / 2 ? px + 10 : px - tip.offsetWidth - 10)) + 'px'; };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerdown', mv); g.addEventListener('pointerleave', hide); g.addEventListener('pointercancel', hide); host.replaceChildren(g, tip);
   }
   function emergency(base) { const now = ym(new Date()); let liq = 0; const b = balances();
     for (const k in b) liq += conv(b[k].CHF, 'CHF', now, base) + conv(b[k].EUR, 'EUR', now, base);
@@ -2609,31 +2621,56 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   function emStatus(mo) { return mo < 3 ? ['neg', 'zu knapp'] : mo <= 6 ? ['pos', 'gut'] : ['pos', 'komfortabel']; }
   function renderEmergency(base) { const r = emergency(base), host = $('w-emergency');
     if (r.mo == null) return host.replaceChildren(h('div', 'empty', 'Noch zu wenig Ausgaben erfasst, um das zu berechnen.'));
-    const [cls, word] = emStatus(r.mo), big = h('div', 'emnum'); big.append(h('span', 'num', nf1.format(r.mo) + ' Monate'), h('span', 'chip ' + cls, word));
-    host.replaceChildren(big, h('p', 'hint', 'Deine Konten (' + sfmt(Math.round(r.liq), base) + ') decken ' + nf1.format(r.mo) + ' Monate deiner durchschnittlichen Ausgaben von ' + fmt(Math.round(r.avg), base)
-      + (r.est ? ' (geschätzt aus diesem Monat)' : ' (Schnitt der letzten ' + (r.n === 1 ? 'Monats' : r.n + ' Monate') + ')') + '. Empfohlen sind 3 bis 6 Monate.' + (isSplit() ? ' Umgerechnet in CHF.' : '')));
+    const [cls, word] = emStatus(r.mo), big = h('div', 'emnum'), top = 9, bd = h('div', 'band'), s = h('s'), i = h('i'); big.append(h('span', 'num', nf1.format(r.mo) + ' Monate'), h('span', 'chip ' + cls, word));
+    s.style.left = 3 / top * 100 + '%'; s.style.width = 3 / top * 100 + '%'; i.style.left = Math.max(0, Math.min(1, r.mo / top)) * 100 + '%'; bd.append(s, i);
+    [[0, '0'], [3, '3'], [6, '6 Monate'], [top, top + '+']].forEach(([v, l]) => { const t = h('small', null, l); t.style.left = v / top * 100 + '%'; bd.append(t); });
+    host.replaceChildren(big, bd, h('p', 'hint', 'So lange reichen deine Konten bei ' + f0(r.avg, base) + ' Ausgaben im Monat' + (r.est ? ' (geschätzt aus diesem Monat)' : '') + '. Empfohlen sind 3 bis 6 Monate, grün markiert.'));
   }
-  function assetRow(x) { const d = today(), v = valAt(x, d), lv = lastVal(x, d), debt = x.kind === 'debt', row = h('button', 'row'), what = h('span'); row.type = 'button';
-    const fx = debt && x.fx ? (settings.fixed || []).find(f => f.id === x.fx) : null;
-    what.append(h('b', null, x.name), h('small', null, (debt ? 'Restschuld' : KINDS[x.kind] || 'Anlage') + (lv ? ' · Stand ' + de(lv.d) : ' · noch kein Wert') + (fx ? ' · sinkt mit „' + fx.name + '“' : '')));
-    const amt = h('span', 'amt num' + (debt ? ' neg' : ''), v == null ? '–' : (debt ? '−' : '') + (x.c === 'EUR' ? nfAT : nfCH).format(v / 100));
-    amt.append(h('span', 'tag ' + (x.c === 'EUR' ? 'eur' : 'chf'), x.c)); row.append(what, amt); row.addEventListener('click', () => asOpen(x)); return row; }
+  function sf0(v, cur) { return (Math.round(v / 100) < 0 ? '−' : '') + f0(Math.abs(v), cur); }
+  function kindIcon(k) { return catIcon(k, KC[k]); }
+  function firstVal(x) { return (x.vals || []).reduce((a, v) => !a || v.d < a.d ? v : a, null); }
+  // Werte, die erst nach dem Stichtag zum ersten Mal erfasst wurden: kein Zuwachs, nur neu in der Liste
+  function newSince(d, base) { const now = ym(new Date()); return assetsAll().reduce((s, x) => { const f = firstVal(x); return f && f.d > d && f.d <= today() ? s + (x.kind === 'debt' ? -1 : 1) * conv(f.a, x.c, now, base) : s; }, 0); }
+  function spark(x) { const vs = (x.vals || []).slice().sort((a, b) => a.d < b.d ? -1 : 1).slice(-12), g = sv('svg', { viewBox: '0 0 72 30', class: 'spark', 'aria-hidden': 'true' }); if (vs.length < 2) return g;
+    const lo = Math.min(...vs.map(v => v.a)), hi = Math.max(...vs.map(v => v.a)), X = i => 3 + 64 * i / (vs.length - 1), Y = v => hi === lo ? 15 : 26 - 22 * (v - lo) / (hi - lo);
+    g.append(sv('path', { d: vs.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v.a).toFixed(1)).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), sv('circle', { cx: X(vs.length - 1), cy: Y(vs[vs.length - 1].a), r: 3, fill: 'var(--accent)' })); return g; }
+  function ageText(d) { const n = -daysTo(d); return n <= 0 ? 'von heute' : n === 1 ? 'von gestern' : n < 60 ? 'vor ' + n + ' Tagen' : 'vor ' + Math.floor(n / 30) + ' Monaten'; }
+  function assetRow(x) { const v = valAt(x, today()), vs = (x.vals || []).filter(p => p.d <= today()).sort((a, b) => a.d < b.d ? -1 : 1), lv = vs[vs.length - 1], pv = vs[vs.length - 2], r = h('button', 'asrow'), w = h('span'), e = h('span', 'num', v == null ? '–' : fmt(v, x.c)), old = lv && -daysTo(lv.d) > 60; r.type = 'button';
+    w.append(h('b', null, x.name), h('small', old ? 'old' : null, lv ? ageText(lv.d) + (old ? ' · nachtragen' : '') : 'noch kein Wert'));
+    if (pv && pv.a) { const d = lv.a - pv.a, q = d / pv.a * 100; e.append(h('small', Math.abs(q) < 0.05 ? null : d > 0 ? 'pos' : 'neg', (d > 0 ? '↑ ' : d < 0 ? '↓ ' : '') + nf1.format(Math.abs(q)) + ' % seit ' + de(pv.d).slice(0, 6))); }
+    r.append(kindIcon(x.kind), w, spark(x), e); r.addEventListener('click', () => asOpen(x)); return r; }
+  function partRow(icon, name, v, max, col, sub, base) { const el = h('div', 'catrow'), m = h('div', 'meter'), i = h('i'); i.style.width = Math.max(0, Math.min(1, Math.abs(v) / max)) * 100 + '%'; i.style.background = v < 0 ? 'var(--out)' : col; m.append(i);
+    el.append(icon, h('b', null, name), h('span', 'num' + (v < 0 ? ' neg' : ''), sf0(v, base)), m); if (sub) el.append(h('small', null, sub)); return el; }
   function renderWorth(base) {
-    const sp = isSplit(), now = ym(new Date()), w = worthAt(today()), net = netOf(w, now, base), pm = shift(now, -1), first = firstMonth();
-    const nc = w.acc.CHF + w.inv.CHF - w.debt.CHF, ne = w.acc.EUR + w.inv.EUR - w.debt.EUR, tiles = [];
-    let chg = ''; if (pm >= first) { const d = Math.round(net - netOf(worthAt(monthEnd(pm)), pm, base)); chg = (d < 0 ? '−' : '+') + fmt(Math.abs(d), base) + ' seit Ende ' + monthName(pm, true).replace('.', ''); }
-    tiles.push(mkTile('Nettovermögen', sp ? money(nc, ne, 2) : txt(sfmt(Math.round(net), base)), (sp && ne ? 'zusammen ca. ' + sfmt(Math.round(net), base) + (chg ? ' · ' : '') : '') + chg));
-    tiles.push(mkTile('Konten und Anlagen', sp ? money(w.acc.CHF + w.inv.CHF, w.acc.EUR + w.inv.EUR) : txt(fmt(Math.round(cv(w.acc, now, base) + cv(w.inv, now, base)), base)),
-      'davon Anlagen ' + (sp ? moneyText(w.inv.CHF, w.inv.EUR) : fmt(Math.round(cv(w.inv, now, base)), base))));
-    tiles.push(mkTile('Schulden', sp ? money(-w.debt.CHF, -w.debt.EUR, 2) : txt(sfmt(-Math.round(cv(w.debt, now, base)), base)), assetsAll().some(x => x.kind === 'debt') ? 'Restschuld aller Kredite' : 'keine erfasst'));
-    $('w-tiles').replaceChildren(...tiles);
-    drawWorth(base);
-    $('w-note').textContent = 'Stand jeweils am Monatsende, rechts heute.' + (sp ? ' Verlauf in CHF umgerechnet.' : '');
-    renderAccounts(base, 'w-acc');
-    const inv = assetsAll().filter(x => x.kind !== 'debt'), dbs = assetsAll().filter(x => x.kind === 'debt');
-    $('as-list').replaceChildren(...(inv.length ? inv.map(assetRow) : [h('div', 'empty', 'Noch keine Anlagen. Füge Depot, ETFs oder Krypto hinzu und trage den Wert ab und zu nach.')]));
-    $('db-list').replaceChildren(...(dbs.length ? dbs.map(assetRow) : [h('div', 'empty', 'Keine Kredite erfasst. Mit Hypothek, Leasing oder Kredit stimmt dein Nettovermögen.')]));
-    renderEmergency(base);
+    const sp = isSplit(), now = ym(new Date()), td = today(), w = worthAt(td), pm = shift(now, -1), pe = monthEnd(pm), all = assetsAll(), inv = all.filter(x => x.kind !== 'debt'), dbs = all.filter(x => x.kind === 'debt'), C = (v, c) => conv(v, c, now, base), cvt = sp ? ' (umgerechnet)' : '';
+    ['o', 'a', 'd'].forEach(v => { $('wo-' + v).hidden = wov !== v; });
+    if (wov === 'o') {
+      const net = netOf(w, now, base), nc = w.acc.CHF + w.inv.CHF - w.debt.CHF, ne = w.acc.EUR + w.inv.EUR - w.debt.EUR;
+      $('w-num').replaceChildren(...(sp ? money(nc, ne, 2) : [h('span', 'ln', sfmt(Math.round(net), base))])); $('w-num').querySelectorAll('.pos').forEach(e => e.classList.remove('pos'));
+      $('w-sub').textContent = sp && nc && ne ? 'zusammen ca. ' + sfmt(Math.round(net), base) : 'Konten und Anlagen abzüglich Schulden';
+      const debt = cv(w.debt, now, base); $('w-tiles').replaceChildren(trio('Konten', txt(sf0(cv(w.acc, now, base), base))), trio('Anlagen', txt(sf0(cv(w.inv, now, base), base))), trio('Schulden', txt(sf0(-debt, base)), '', debt > 0 ? 'neg' : ''));
+      const vd = $('w-verdict'); vd.hidden = pm < firstMonth();
+      if (!vd.hidden) { const fresh = newSince(pe, base), d = net - netOf(worthAt(pe), pm, base) - fresh, same = Math.abs(d) < 100, m = monthWord(pm);
+        vd.replaceChildren(h('i', same ? '' : d > 0 ? 'pos' : 'neg', same ? '=' : d > 0 ? '↑' : '↓'), h('span', null, (same ? 'Unverändert seit Ende ' + m : f0(Math.abs(d), base) + (d > 0 ? ' mehr' : ' weniger') + ' als Ende ' + m) + cvt + (fresh ? '. Neu erfasst und nicht mitgezählt: ' + sf0(fresh, base) : ''))); }
+      drawWorth(base); $('w-note').textContent = 'Stand am Monatsende, rechts heute.' + (sp ? ' In CHF umgerechnet.' : '') + (all.length ? ' Neu erfasste Anlagen oder Kredite erscheinen als Sprung.' : '');
+      const parts = [['konten', 'Konten', cv(w.acc, now, base)]]; Object.keys(KINDS).forEach(k => { const v = all.filter(x => x.kind === k).reduce((s, x) => s + C(valAt(x, td) || 0, x.c), 0); if (v) parts.push([k, k === 'debt' ? 'Schulden' : KINDS[k], k === 'debt' ? -v : v]); });
+      const mx = Math.max(1, ...parts.map(p => Math.abs(p[2]))); $('w-parts').replaceChildren(...parts.map(([k, n, v]) => partRow(kindIcon(k), n, v, mx, 'var(--c' + KC[k] + ')', '', base)),
+        ...(all.length ? [] : [h('p', 'hint', 'Unter „Anlagen“ und „Schulden“ ergänzt du Depot, Vorsorge, Krypto oder Kredite.')]));
+      renderEmergency(base); return renderAccounts(base, 'w-acc');
+    }
+    if (wov === 'a') {
+      const tot = cv(w.inv, now, base), at = d => inv.reduce((s, x) => s + C(valAt(x, d) || 0, x.c), 0), fresh = inv.reduce((s, x) => { const f = firstVal(x); return f && f.d > pe && f.d <= td ? s + C(f.a, x.c) : s; }, 0), d = tot - at(pe) - fresh, old = inv.filter(x => { const l = lastVal(x, td); return l && -daysTo(l.d) > 60; }).length;
+      $('as-sumc').hidden = $('as-distc').hidden = $('as-hint').hidden = !inv.length; $('as-num').replaceChildren(...(sp ? money(w.inv.CHF, w.inv.EUR) : txt(fmt(Math.round(tot), base)))); $('as-sub').textContent = sp && w.inv.CHF && w.inv.EUR ? 'zusammen ca. ' + fmt(Math.round(tot), base) : '';
+      $('as-trio').replaceChildren(trio('Seit Ende ' + monthWord(pm), txt((d > 0 ? '+' : '') + sf0(d, base)), 'mit Einzahlungen', Math.abs(d) < 100 ? '' : d > 0 ? 'pos' : 'neg'), trio('Anlagen', txt(String(inv.length))), trio('Nachtragen', txt(String(old)), old ? 'älter als 60 Tage' : 'alles aktuell', old ? 'neg' : ''));
+      const srt = inv.slice().sort((a, b) => C(valAt(b, td) || 0, b.c) - C(valAt(a, td) || 0, a.c)); $('as-list').replaceChildren(...(srt.length ? srt.map(assetRow) : [h('div', 'empty', 'Noch keine Anlagen. Füge Depot, ETFs, Vorsorge oder Krypto hinzu und trage den Wert ab und zu nach.')]));
+      const mx = Math.max(1, ...srt.map(x => C(valAt(x, td) || 0, x.c))); return $('as-dist').replaceChildren(...srt.map(x => { const v = C(valAt(x, td) || 0, x.c); return partRow(kindIcon(x.kind), x.name, v, mx, 'var(--c' + KC[x.kind] + ')', Math.round(v / (tot || 1) * 100) + ' % · ' + KINDS[x.kind], base); }));
+    }
+    const tot = cv(w.debt, now, base), info = dbs.map(x => { const v = valAt(x, td) || 0, vs = (x.vals || []).filter(q => q.d <= td), top = Math.max(v, ...vs.map(q => q.a)), fx = x.fx ? (settings.fixed || []).find(f => f.id === x.fx) : null, rate = fx && fx.c === x.c ? fx.a / (fx.every || 1) : 0; return { x, v, top, fx, rate, l: lastVal(x, td) }; });
+    $('db-sumc').hidden = !dbs.length; $('db-num').replaceChildren(...(sp ? money(w.debt.CHF, w.debt.EUR) : txt(fmt(Math.round(tot), base)))); $('db-sub').textContent = sp && w.debt.CHF && w.debt.EUR ? 'zusammen ca. ' + fmt(Math.round(tot), base) : '';
+    const paid = info.reduce((s, q) => s + C(q.top - q.v, q.x.c), 0), rates = info.reduce((s, q) => s + C(q.rate, q.x.c), 0); $('db-trio').replaceChildren(trio('Schon getilgt', txt(f0(paid, base)), 'seit dem höchsten Stand', paid > 0 ? 'pos' : ''), trio('Rate pro Monat', txt(rates ? f0(rates, base) : '–'), rates ? 'aus Fixposten' : 'nicht verknüpft'), trio('Kredite', txt(String(dbs.length))));
+    $('db-list').replaceChildren(...(info.length ? info.map(({ x, v, top, fx, rate, l }) => { const r = h('button', 'row'), el = h('span', 'catrow'), m = h('span', 'meter'), i = h('i'); r.type = 'button'; r.style.display = 'block'; m.style.display = 'block'; const p = top ? (top - v) / top : 0; i.style.width = p * 100 + '%'; i.style.background = 'var(--pos)'; m.append(i);
+      const left = rate && v ? Math.ceil(v / rate) : 0; el.append(kindIcon('debt'), h('b', null, x.name), h('span', 'num', fmt(v, x.c)), m, h('small', null, (v ? Math.round(p * 100) + ' % getilgt' : 'abbezahlt') + ' von ' + f0(top, x.c) + (fx ? ' · Rate „' + fx.name + '“' : '') + (left ? ' · noch ca. ' + left + (left === 1 ? ' Monat' : ' Monate') + ' ohne Zinsen' : '') + (l ? ' · Stand ' + ageText(l.d) : '')));
+      r.append(el); r.addEventListener('click', () => asOpen(x)); return r; }) : [h('div', 'empty', 'Keine Kredite erfasst. Mit Hypothek, Leasing oder Kredit stimmt dein Nettovermögen.')]));
   }
   function asClose() { asEdit = null; $('as-form').hidden = true; }
   function asOpen(x, debtNew) {
@@ -2652,7 +2689,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     $('as-form-hint').textContent = debt ? 'Mit einer Rate als Fixposten sinkt die Restschuld bei jeder Buchung um die Rate, ohne Zinsen. Trage ab und zu den Stand von der Bank nach.'
       : x ? 'Der neue Wert wird mit Datum gespeichert, so entsteht der Verlauf.' : 'Den Wert kannst du später jederzeit aktualisieren.';
     $('as-delete').hidden = !x; resetSure($('as-delete'), debt ? 'Kredit löschen' : 'Anlage löschen'); setMsg('as-msg', '');
-    if (tab !== 'worth') go('tab-e');
+    if (tab !== 'worth') go('tab-e'); if (wov !== (debt ? 'd' : 'a')) setWov(debt ? 'd' : 'a');
     $('as-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (!x) $('as-name').focus({ preventScroll: true });
   }
   $('as-add').addEventListener('click', () => asOpen(null, false));

@@ -47,7 +47,7 @@ Auf jedem Gerät einmal mit E-Mail und Passwort anmelden. Danach fragt die App n
 - **Kurse:** Apple, On, SpaceX, Tesla, Palantir, Bitcoin und Fetch.ai auf einer eigenen Seite, bei jedem Öffnen neu geladen. Die Kurse holt die Supabase-Funktion `kurse` (einmalig einspielen: `supabase functions deploy kurse --no-verify-jwt`).
 - **Tage:** Ausgaben pro Tag als Diagramm mit Durchschnitt, heutigen Ausgaben und dem höchsten Tag; ein Tipp auf einen Tag zeigt seine Einträge. Die Eintragsliste zeigt die Summe je Tag.
 - **Auswertung:** drei Ansichten. Monat: Ausgaben pro Tag, Kategorien mit Budget-Strich, Einträge des gewählten Tages, letzte Woche. Vergleich: Einnahmen und Ausgaben je Monat und die grössten Veränderungen je Kategorie. Steuern: markierte Einträge mit CSV-Export.
-- **Vermögen:** Nettovermögen aus Konten, Anlagen (Depot, ETFs, Krypto, Vorsorge) und Krediten, Verlauf über die Monate, Notgroschen-Check.
+- **Vermögen:** drei Ansichten. Überblick: Nettovermögen heute mit Verlauf, Zusammensetzung, Notgroschen und Konten. Anlagen: Werte mit Entwicklung, Verteilung und Hinweis auf veraltete Stände. Schulden: Restschuld, Tilgungsfortschritt und Raten.
 - **Steuern:** Einträge und Fixposten als Werbungskosten, Sonderausgaben, aussergewöhnliche Belastungen oder Schweizer Quellensteuer markieren; Jahresübersicht und CSV-Export.
 - **Dranbleiben:** Wochen-Rückblick, Hinweis am Abend, wenn heute nichts erfasst ist, und Sparquote.
 - **Mehr:** Wechselkurs (wird bei jedem Öffnen und stündlich aktualisiert, abschaltbar), eigene Kategorien und Konten mit Startsaldo, Sicherung als Datei oder Text.
