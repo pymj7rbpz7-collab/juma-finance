@@ -53,14 +53,18 @@ const hist = new Map<string, { t: number; v: number[] }>(); // je 1 Stunde gült
 async function history(sym: string): Promise<number[]> {
   const hit = hist.get(sym);
   if (hit && hit.t > Date.now()) return hit.v;
-  let v: number[] = [];
-  try {
-    const r = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1mo&interval=1d`);
-    if (r.ok) {
+  let v: number[] = [], why = "";
+  for (const host of ["query1", "query2"]) {
+    try {
+      const r = await get(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1mo&interval=1d`);
+      if (!r.ok) { why = "HTTP " + r.status; await r.body?.cancel(); continue; }
       const c = (await r.json())?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
       if (Array.isArray(c)) v = c.filter((n: unknown) => typeof n === "number" && isFinite(n) && n > 0).map((n: number) => Number(n.toPrecision(6)));
-    } else await r.body?.cancel();
-  } catch (_e) { /* ohne Verlauf */ }
+      if (v.length > 2) break;
+      why = "nur " + v.length + " Tageskurse";
+    } catch (e) { why = e instanceof Error ? e.name : "Fehler"; }
+  }
+  if (v.length <= 2) console.warn("Verlauf " + sym + ": " + why); // steht im Protokoll der Funktion
   if (!v.length && hit) v = hit.v;
   hist.set(sym, { t: Date.now() + (v.length ? 3600000 : 300000), v });
   return v;
@@ -84,15 +88,21 @@ Deno.serve(async (req: Request) => {
   if (cache && Date.now() - cache.t < 60000) return new Response(cache.body, { headers: head });
   const q: Record<string, unknown> = {};
   await Promise.all(SYMBOLS.map(async (s) => {
-    const line = s.includes("=X") ? Promise.resolve([] as number[]) : history(s);
     try { q[s] = await yahoo(s); }
     catch (e1) {
       try { q[s] = await stooq(s); }
       catch (e2) { q[s] = { err: (e1 instanceof Error ? e1.message : "") + " / " + (e2 instanceof Error ? e2.message : "") }; }
     }
-    const v = await line, x = q[s] as { price?: number; hist?: number[] };
-    if (v.length > 2 && typeof x.price === "number") x.hist = [...v.slice(0, -1), x.price]; // letzter Punkt ist der aktuelle Kurs
   }));
+  // Erst wenn die Kurse da sind, der Verlauf dazu: so nimmt er den Kursen keine Abrufe weg
+  let lines = 0;
+  await Promise.all(SYMBOLS.filter((s) => !s.includes("=X")).map(async (s) => {
+    const x = q[s] as { price?: number; hist?: number[] };
+    if (typeof x.price !== "number") return;
+    const v = await history(s);
+    if (v.length > 2) { x.hist = [...v.slice(0, -1), x.price]; lines++; } // letzter Punkt ist der aktuelle Kurs
+  }));
+  console.log("Verlauf für " + lines + " Titel");
   const body = JSON.stringify({ t: Date.now(), q });
   if (Object.values(q).some((v) => v && typeof (v as { price?: number }).price === "number")) cache = { t: Date.now(), body };
   return new Response(body, { headers: head });
