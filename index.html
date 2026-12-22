@@ -905,7 +905,10 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 
       <section class="panel stack" id="backup" hidden>
         <div class="head"><h2>Sicherung</h2><button class="btn" id="bk-close" type="button">Schliessen</button></div>
-        <p class="hint">Die Sicherung enthält alle Einträge und Einstellungen unverschlüsselt. Bewahre sie sicher auf.</p>
+        <p class="hint">Alle Einträge und Einstellungen in einer Datei, geschützt mit einem eigenen Passwort. Schreibe es auf oder speichere es in deiner Passwort-App: Ohne dieses Passwort lässt sich die Sicherung nicht öffnen.</p>
+        <p class="hint" id="bk-last"></p>
+        <label class="field"><span>Passwort für die Sicherung</span><input type="password" id="bk-pw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label class="field"><span>Passwort wiederholen</span><input type="password" id="bk-pw2" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
         <div class="actions">
           <button class="btn grow" id="bk-down" type="button">Als Datei sichern</button>
           <button class="btn grow" id="bk-copy" type="button">Kopieren</button>
@@ -914,6 +917,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         <p class="hint">Einträge, die schon vorhanden sind, werden nicht doppelt angelegt.</p>
         <label class="field"><span>Datei wählen</span><input type="file" id="bk-file" accept=".json,application/json,text/plain"></label>
         <label class="field"><span>oder kopierte Sicherung einfügen</span><textarea id="bk-text" spellcheck="false" autocomplete="off"></textarea></label>
+        <label class="field" id="bk-inpw-wrap" hidden><span>Passwort dieser Sicherung</span><input type="password" id="bk-inpw" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
         <button class="btn primary" id="bk-go" type="button">Einlesen</button>
         <div class="msg" id="bk-msg" role="status"></div>
       </section>
@@ -983,8 +987,11 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
           <section class="panel nudge d-full" id="dash-nudge" hidden>
             <div class="head"><div><h2>Heute noch nichts erfasst</h2><p class="hint">Kurz nachtragen, solange du dich erinnerst.</p></div><button class="btn primary" id="nudge-add" type="button">Jetzt erfassen</button></div>
           </section>
+          <section class="panel nudge d-full" id="bk-nudge" hidden>
+            <div class="head"><div><h2 id="bk-nudge-title">Zeit für eine Sicherung</h2><p class="hint" id="bk-nudge-text"></p></div><div class="actions"><button class="btn" id="bk-later" type="button">Später</button><button class="btn primary" id="bk-now" type="button">Jetzt sichern</button></div></div>
+          </section>
           <section class="panel glance" id="g-month">
-            <div class="seg wide" role="radiogroup" aria-label="Zeitraum"><input type="radio" name="gfl" id="gf-all" value="a"><label for="gf-all">Alles bisher</label><input type="radio" name="gfl" id="gf-m" value="m"><label for="gf-m" id="gf-m-lab">Monat</label></div>
+            <div class="seg wide" role="radiogroup" aria-label="Zeitraum"><input type="radio" name="gfl" id="gf-m" value="m" checked><label for="gf-m" id="gf-m-lab">Monat</label><input type="radio" name="gfl" id="gf-all" value="a"><label for="gf-all">Alles bisher</label></div>
             <div class="flow">
               <button type="button" class="in" data-flow="in"><span class="fl-l"><i class="fl-i in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12.5l6 6 6-6"/></svg></i><span id="g-in-lab">Einnahmen</span></span><span class="g-big num" id="g-in-num"></span><span class="hint" id="g-in-sub"></span></button>
               <button type="button" data-flow="out"><span class="fl-l"><i class="fl-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500l6-6 6 6"/></svg></i><span id="g-m-lab">Ausgaben</span></span><span class="g-big num" id="g-m-num"></span><span class="hint" id="g-m-sub"></span></button>
@@ -1533,7 +1540,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     $('fx-form').reset(); $('goal-form').reset();
     if (unsub) { unsub(); unsub = null; } clearTimeout(idleTimer); clearTimeout(loadTimer);
     ['w-num', 'w-sub', 'w-verdict', 'w-parts', 'as-num', 'as-sub', 'as-trio', 'as-dist', 'db-num', 'db-sub', 'db-trio', 'pl-num', 'pl-sub', 'pl-trio', 'pl-split', 'pl-keys', 'pl-notice-list', 'pl-cost-list', 'bud-num', 'bud-sub', 'bud-trio', 'bud-stat', 'st-m-num', 'st-m-sub', 'st-day-sum', 'st-chg', 'g-in-num', 'g-in-sub', 'g-note', 'list-in', 'st-in-num', 'st-in-sub', 'st-in-src', 'g-m-num', 'g-m-sub', 'g-m-verdict', 'g-ring', 'g-trio', 'g-d-num', 'g-week', 'g-cats', 'g-line', 'way-dash', 'way-num', 'way-tiles', 'way-verdict', 'way-steps', 'way-cal', 'way-year', 'way-claim', 'way-route', 'list-cats', 'list-count', 'list-sum', 'list-cal', 'w-tiles', 'w-chart', 'w-acc', 'w-emergency', 'as-list', 'db-list', 'tx-table', 'tx-list', 'dash-week', 'list', 'cats', 'chart-year', 'dup-list', 'st-days', 'st-daystats', 'st-dayinfo', 'st-cmp', 'dash-recent', 'fx-list', 'bud-list', 'goal-list', 'lists-body'].forEach(id => $(id).replaceChildren());
-    $('entry-form').reset(); closeImport(); $('dups').hidden = true; setMore(false); setForm(false);
+    $('entry-form').reset(); closeImport(); $('dups').hidden = true; bkClear(); $('backup').hidden = true; setMsg('bk-msg', ''); setMore(false); setForm(false);
     $('app').hidden = true; $('lock').hidden = false; lockState(meta ? 'unlock' : 'create');
   }
   function armIdle() { clearTimeout(idleTimer); if (key) idleTimer = setTimeout(lock, IDLE_MS); }
@@ -2187,22 +2194,56 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   $('q').addEventListener('input', () => { searchQ = $('q').value.trim().toLowerCase(); render(); });
 
   /* ---------- Sicherung ---------- */
-  function backupText() { return JSON.stringify({ app: 'juma-finance', v: 1, at: new Date().toISOString(), settings, months }); }
-  $('btn-backup').addEventListener('click', () => { $('backup').hidden = false; setMsg('bk-msg', ''); $('backup').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  $('bk-close').addEventListener('click', () => { $('backup').hidden = true; $('bk-text').value = ''; $('bk-file').value = ''; });
-  $('bk-down').addEventListener('click', () => { if (!key) return;
-    try { const url = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })), a = h('a'); a.href = url; a.download = 'pairo-sicherung-' + today() + '.json';
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
-      setMsg('bk-msg', 'Sicherung erstellt. Sie ist nicht verschlüsselt, bewahre sie sicher auf.');
-    } catch (e) { setMsg('bk-msg', 'Die Datei konnte nicht erstellt werden. Nutze stattdessen Kopieren.', true); } });
-  $('bk-copy').addEventListener('click', () => { if (!key) return; const text = backupText();
-    const fallback = () => { $('bk-text').value = text; $('bk-text').focus(); $('bk-text').select(); setMsg('bk-msg', 'Kopieren ist hier nicht erlaubt. Der Text steht unten, markiert zum Kopieren.'); };
-    try { navigator.clipboard.writeText(text).then(() => setMsg('bk-msg', 'Sicherung kopiert. Sie ist nicht verschlüsselt.'), fallback); } catch (e) { fallback(); } });
+  // Verschlüsselt mit einem eigenen Passwort, damit die Datei auch dann hilft, wenn das App-Passwort vergessen ist
+  const BK_ITER = 600000;
+  async function backupText(pass) { const data = { app: 'juma-finance', v: 1, at: new Date().toISOString(), settings, months }, salt = crypto.getRandomValues(new Uint8Array(16)), k = await derive(pass, salt, BK_ITER), box = await seal(data, k);
+    if (JSON.stringify(await unseal(box, k)) !== JSON.stringify(data)) throw new Error('Prüfung'); // erst ausgeben, wenn sie sich wieder öffnen lässt
+    return JSON.stringify({ app: 'juma-finance', v: 2, enc: 'AES-GCM', at: data.at, salt: b64(salt), iter: BK_ITER, box }); }
+  function bkInfo() { const n = settings.bkAt ? -daysTo(settings.bkAt) : null; $('bk-last').textContent = n == null ? 'Noch keine Sicherung erstellt.' : 'Letzte Sicherung: ' + de(settings.bkAt) + (n === 0 ? ' (heute)' : n === 1 ? ' (gestern)' : ' (vor ' + n + ' Tagen)'); }
+  function bkClear() { ['bk-pw', 'bk-pw2', 'bk-inpw', 'bk-text', 'bk-file'].forEach(id => { $(id).value = ''; }); $('bk-inpw-wrap').hidden = true; }
+  function bkDone(t) { settings.bkAt = today(); settings.bkLater = ''; $('bk-pw').value = $('bk-pw2').value = ''; flush('settings'); render(); bkInfo(); setMsg('bk-msg', t); }
+  async function bkMake(out) { if (!key) return; const a = $('bk-pw').value;
+    if (a.length < 10) { $('bk-pw').focus(); return setMsg('bk-msg', 'Wähle ein Passwort mit mindestens 10 Zeichen, z. B. drei Wörter.', true); }
+    if (a !== $('bk-pw2').value) { $('bk-pw2').focus(); return setMsg('bk-msg', 'Die beiden Passwörter sind nicht gleich.', true); }
+    $('bk-down').disabled = $('bk-copy').disabled = true; setMsg('bk-msg', 'Sicherung wird verschlüsselt …');
+    try { const text = await backupText(a); if (key) await out(text); } catch (e) { if (key) setMsg('bk-msg', 'Die Sicherung konnte nicht erstellt werden. Versuche es noch einmal.', true); }
+    $('bk-down').disabled = $('bk-copy').disabled = false; }
+  $('btn-backup').addEventListener('click', () => { $('backup').hidden = false; setMsg('bk-msg', ''); bkInfo(); $('backup').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('bk-close').addEventListener('click', () => { $('backup').hidden = true; bkClear(); });
+  $('bk-down').addEventListener('click', () => bkMake(async text => { const name = 'pairo-sicherung-' + today() + '.json', blob = new Blob([text], { type: 'application/json' });
+    // iPhone und iPad: über das Teilen-Menü in „Dateien“ sichern
+    if (navigator.maxTouchPoints > 1 && navigator.canShare) { const files = [new File([blob], name, { type: 'application/json' })];
+      if (navigator.canShare({ files })) try { await navigator.share({ files }); return bkDone('Sicherung erstellt und geschützt. Bewahre das Passwort getrennt davon auf.'); }
+        catch (e) { if (e && e.name === 'AbortError') return setMsg('bk-msg', 'Abgebrochen. Es wurde keine Sicherung gespeichert.', true); } }
+    const url = URL.createObjectURL(blob), a = h('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
+    bkDone('Sicherung erstellt und geschützt. Sie liegt bei deinen Downloads.'); }));
+  $('bk-copy').addEventListener('click', () => bkMake(async text => {
+    try { await navigator.clipboard.writeText(text); } catch (e) { $('bk-text').value = text; $('bk-text').focus(); $('bk-text').select(); return setMsg('bk-msg', 'Kopieren ist hier nicht erlaubt. Der Text steht unten, markiert zum Kopieren.'); }
+    bkDone('Geschützte Sicherung kopiert. Füge sie jetzt an einem sicheren Ort ein.'); }));
+  function bkParse() { try { return JSON.parse($('bk-text').value); } catch (e) { return null; } }
+  function bkAskPw() { const o = bkParse(), enc = !!(o && o.enc); $('bk-inpw-wrap').hidden = !enc; return enc; }
+  $('bk-text').addEventListener('input', bkAskPw);
+  // Erinnerung einmal im Monat, frühestens zwei Wochen nach dem ersten Eintrag
+  function renderBkNudge() { const td = today(); let first = td; for (const m in months) for (const e of months[m]) if (e.d < first) first = e.d;
+    const n = settings.bkAt ? -daysTo(settings.bkAt) : null, due = n == null ? -daysTo(first) >= 14 : n >= 30;
+    $('bk-nudge').hidden = !key || !due || (settings.bkLater || '') > td || !$('dash-nudge').hidden;
+    $('bk-nudge-text').textContent = n == null ? 'Vergisst du dein Passwort, sind deine Daten ohne Sicherung verloren.' : 'Die letzte ist ' + n + ' Tage alt.'; }
+  $('bk-now').addEventListener('click', () => { setMore(true); $('btn-backup').click(); $('bk-pw').focus({ preventScroll: true }); });
+  $('bk-later').addEventListener('click', () => { settings.bkLater = dayShift(today(), 7); flush('settings'); render(); toast('Ich erinnere dich in einer Woche wieder'); });
   $('bk-file').addEventListener('change', async () => { const f = $('bk-file').files[0]; if (!f) return;
     if (f.size > 20 * 1024 * 1024) return setMsg('bk-msg', 'Die Datei ist grösser als 20 MB.', true);
-    try { $('bk-text').value = await f.text(); setMsg('bk-msg', 'Datei geladen. Tippe auf Einlesen.'); } catch (e) { setMsg('bk-msg', 'Die Datei konnte nicht gelesen werden.', true); } });
-  $('bk-go').addEventListener('click', () => { if (!key) return; let o;
-    try { o = JSON.parse($('bk-text').value); } catch (e) { return setMsg('bk-msg', 'Das ist keine gültige Sicherung. Füge den ganzen kopierten Text ein oder wähle die Datei.', true); }
+    try { $('bk-text').value = await f.text(); const enc = bkAskPw(); setMsg('bk-msg', enc ? 'Datei geladen. Gib das Passwort dieser Sicherung ein.' : 'Datei geladen. Tippe auf Einlesen.'); if (enc) $('bk-inpw').focus(); } catch (e) { setMsg('bk-msg', 'Die Datei konnte nicht gelesen werden.', true); } });
+  $('bk-go').addEventListener('click', async () => { if (!key) return; const o = bkParse();
+    if (!o) return setMsg('bk-msg', 'Das ist keine gültige Sicherung. Füge den ganzen kopierten Text ein oder wähle die Datei.', true);
+    if (!o.enc) return bkImport(o); // ältere, ungeschützte Sicherung
+    bkAskPw(); const pass = $('bk-inpw').value; if (!pass) { $('bk-inpw').focus(); return setMsg('bk-msg', 'Gib das Passwort dieser Sicherung ein.', true); }
+    if (!(Number.isInteger(o.iter) && o.iter >= 100000 && o.iter <= 2000000) || typeof o.salt !== 'string' || !o.box) return setMsg('bk-msg', 'Die Sicherung ist beschädigt oder unvollständig.', true);
+    $('bk-go').disabled = true; setMsg('bk-msg', 'Sicherung wird geöffnet …'); let d = null;
+    try { d = await unseal(o.box, await derive(pass, unb64(o.salt), o.iter)); } catch (e) { /* falsches Passwort oder beschädigt */ }
+    $('bk-go').disabled = false; if (!key) return;
+    if (!d) { $('bk-inpw').select(); return setMsg('bk-msg', 'Das Passwort stimmt nicht, oder die Datei ist beschädigt.', true); }
+    bkImport(d); });
+  function bkImport(o) {
     if (!o || typeof o !== 'object' || !o.months || typeof o.months !== 'object') return setMsg('bk-msg', 'In dieser Sicherung sind keine Einträge.', true);
     const S = (v, max) => String(v == null ? '' : v).slice(0, max), isYm = v => /^\d{4}-\d{2}$/.test(v || ''), isD = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
     const have = new Set(), touched = new Set(); let n = 0, dup = 0, bad = 0;
@@ -2239,9 +2280,9 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         for (const k in s.start) { const v = s.start[k] || {}; st[S(k, 40)] = { CHF: Number.isInteger(v.CHF) ? v.CHF : 0, EUR: Number.isInteger(v.EUR) ? v.EUR : 0 }; } settings.start = st; }
     }
     listSig = ''; budSig = ''; touched.forEach(m => flush('m-' + m)); flush('settings'); render(); renderLists(true);
-    $('bk-text').value = ''; $('bk-file').value = '';
+    bkClear();
     setMsg('bk-msg', (n === 1 ? '1 Eintrag' : n + ' Einträge') + ' übernommen' + (dup ? ', ' + dup + ' schon vorhanden' : '') + (bad ? ', ' + bad + ' ungültige übersprungen' : '') + '.');
-  });
+  }
 
   /* ---------- Übersicht (Dashboard) ---------- */
   function go(id) { $(id).checked = true; tab = $(id).value; render(); window.scrollTo({ top: 0 }); }
@@ -2317,9 +2358,9 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
     g.append(sv('path', { d: cup, fill: 'none', stroke: over ? 'var(--danger)' : 'var(--muted)', 'stroke-opacity': over ? 1 : 0.7, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }), sv('path', { d: 'M17 16 L22 80', stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-width': 3, 'stroke-linecap': 'round' })); return g; }
   document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { listDay = listCat = ''; $('q').value = searchQ = ''; listAll = flowAll ? view : ''; $('lf-' + b.dataset.flow).click(); $('tab-a').click(); render(); }));
   $('list-one').addEventListener('click', () => { listAll = ''; render(); });
-  let flowAll = true; try { flowAll = localStorage.getItem('juma:flow') !== 'm'; } catch (e) { /* dann gilt der Standard */ }
+  let flowAll = false; try { flowAll = localStorage.getItem('juma:flow2') === 'a'; } catch (e) { /* dann gilt der Standard */ }
   function allTotals(base) { const r = { eur: 0, chf: 0, ine: 0, inc: 0, outB: 0, inB: 0, first: view }; for (const m in months) { if (!(months[m] || []).length) continue; const t = sumUp(months[m], base); for (const k in t) r[k] += t[k]; if (m < r.first) r.first = m; } return r; }
-  ['gf-all', 'gf-m'].forEach(id => $(id).addEventListener('change', () => { flowAll = $('gf-all').checked; try { localStorage.setItem('juma:flow', flowAll ? 'a' : 'm'); } catch (e) { /* nur bis zum Schliessen */ } render(); }));
+  ['gf-all', 'gf-m'].forEach(id => $(id).addEventListener('change', () => { flowAll = $('gf-all').checked; try { localStorage.setItem('juma:flow2', flowAll ? 'a' : 'm'); } catch (e) { /* nur bis zum Schliessen */ } render(); }));
   function renderGlance(base) {
     const td = today(), now = td.slice(0, 7), cur = view === now, pm = shift(view, -1), t = totals(view, base), pt = totals(pm, base), sp = isSplit(), note = sp ? ' (umgerechnet)' : '';
     const upto = cur ? Number(td.slice(8)) : dim(view), mw = monthWord(view), pw = monthWord(pm);
@@ -2487,7 +2528,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadQuotes(false); });
 
   function renderDash() {
-    renderNudge(); renderWayDash(); const slots = catSlots(baseCur());
+    renderNudge(); renderBkNudge(); renderWayDash(); const slots = catSlots(baseCur());
     const d = dashDate(), past = d !== today(), mk = e => { const row = h('button', 'row ic'), what = h('span'); row.type = 'button';
       row.setAttribute('aria-label', e.cat + ', ' + fmt(e.a, e.c) + ', ändern');
       what.append(h('b', null, e.cat), h('small', null, (past ? '' : de(e.d) + ' · ') + sub(e)));
