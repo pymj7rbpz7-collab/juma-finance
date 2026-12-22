@@ -222,13 +222,16 @@ html:has(#app.form-open) { overflow: hidden; }
 .seg.themeseg svg { width: 16px; height: 16px; }
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .stack > .bars, .stack > .chart { margin-top: 0; }
-.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
-.qrow:first-child { border-top: 0; padding-top: 0; }
-.qrow b { font-weight: 500; overflow-wrap: anywhere; }
-.qrow small { color: var(--muted); font-size: 13px; letter-spacing: -0.005em; }
-.qrow .num { text-align: right; font-size: 17px; font-weight: 600; white-space: nowrap; }
-.qrow .sub { grid-column: 1 / -1; text-align: right; }
-.qrow .chip { margin: 0 0 0 6px; }
+/* Kurse */
+.qrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.qrow.h { grid-template-columns: 34px minmax(0, 1fr) 84px auto; } .qrow:first-child { border-top: 0; padding-top: 0; }
+.qrow b { display: block; font-weight: 500; overflow-wrap: anywhere; } .qrow small { display: block; color: var(--muted); font-size: 12px; } .qrow .num { text-align: right; font-weight: 600; white-space: nowrap; }
+.qrow .chip { margin: 0 0 0 6px; } .qrow svg { width: 84px; height: 34px; display: block; }
+.qico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; font-size: 15px; }
+.qbar { display: grid; grid-template-columns: 76px minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 14px; padding: 7px 0; } .qbar .num { text-align: right; font-weight: 600; }
+.qbar .t { position: relative; height: 16px; } .qbar .t::before { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 1px; background: var(--muted); opacity: 0.6; }
+.qbar .t i { position: absolute; top: 0; bottom: 0; background: var(--pos); border-radius: 0 4px 4px 0; left: 50%; } .qbar .t i.neg { background: var(--danger); border-radius: 4px 0 0 4px; left: auto; right: 50%; }
+@media (max-width: 599.98px) { .qrow.h { grid-template-columns: 30px minmax(0, 1fr) 38px auto; gap: 2px 8px; } .qrow.h .qico { width: 30px; height: 30px; } .qrow svg { width: 38px; height: 20px; } .qrow.h b { font-size: 13px; } .qrow.h .num { font-size: 13px; } .qrow.h .num small { font-size: 11px; } }
 /* Tageskachel: zu früheren Tagen blättern */
 .daynav { display: inline-flex; align-items: center; gap: 4px; margin-left: -4px; }
 .daynav[hidden] { display: none; }
@@ -565,10 +568,9 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   input[type="text"], input[type="password"], input[type="email"], input[type="search"], input[type="date"], select { min-height: 44px; padding: 6px 14px; font-size: 16px; border-radius: 14px; }
   .amountrow input { font-size: 26px; min-height: 52px; border-radius: 16px; }
   .row { min-height: 50px; padding-block: 8px; gap: 8px; }
-  .row .amt, .qrow .num { font-size: 15px; }
+  .row .amt { font-size: 15px; }
   .day { padding-top: 12px; }
   .daystats { gap: 8px; } .daystats > div { padding: 10px 12px; border-radius: 16px; } .daystats .num { font-size: 17px; }
-  .qrow { padding: 8px 0; }
   .empty { font-size: 14px; padding-top: 14px; }
   .seg.tabs, .fab { height: 56px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
   .seg.tabs { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 66px); }
@@ -591,8 +593,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   .actions .grow, .head .btn, .duprow .btn, .listrow .btn, .top .btn, .toast { font-size: 14px; }
   .seg label { font-size: 14px; min-height: 36px; }
   .seg.show label, .seg.themeseg label { font-size: 13px; }
-  .hint, .msg, .field > span, .summary .lab, .hero .sub, .row small, .qrow small, .day, .daystats .lab, .duprow small, .rateline span { font-size: 12px; }
-  .row .amt, .qrow .num, .accrow.total { font-size: 15px; }
+  .hint, .msg, .field > span, .summary .lab, .hero .sub, .row small, .day, .daystats .lab, .duprow small, .rateline span { font-size: 12px; }
+  .row .amt, .accrow.total { font-size: 15px; }
   .row { min-height: 52px; }
   .bar, .budrow, .accrow, .rateline, .empty, .check { font-size: 14px; }
   .daystats .num { font-size: 18px; }
@@ -613,8 +615,8 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
 @media (max-width: 599.98px) {
   body { font-size: 14px; }
   h1 { font-size: 24px; } h2 { font-size: 15px; }
-  .hint, .msg, .field > span, .summary .lab, .hero .sub, .row small, .qrow small, .day, .daystats .lab, .duprow small { font-size: 12px; }
-  .row .amt, .qrow .num { font-size: 14px; }
+  .hint, .msg, .field > span, .summary .lab, .hero .sub, .row small, .day, .daystats .lab, .duprow small { font-size: 12px; }
+  .row .amt { font-size: 14px; }
   .btn { font-size: 14px; } .btn.primary { font-size: 15px; }
   .hero .fig .num, .hero:not(.solo) .num { font-size: clamp(17px, 5.4vw, 21px); }
   .pair .num { font-size: 16px; } .free .num { font-size: 18px; }
@@ -1097,11 +1099,17 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
         </div>
 
         <div class="stack" id="tab-quotes" hidden>
-          <section class="panel stack">
-            <div class="head"><h2>Aktien und Krypto</h2><button class="btn" id="q-refresh" type="button">Aktualisieren</button></div>
-            <div id="q-list"></div>
-            <p class="hint" id="q-note"></p>
-          </section>
+          <section class="panel glance" id="q-empty"><h2>Aktien und Krypto</h2><p class="hint" id="q-empty-text"></p><button class="btn" id="q-refresh" type="button">Aktualisieren</button></section>
+          <div class="stv" id="q-main">
+            <section class="panel glance full">
+              <div class="st-sum"><div><h2>Heute im Plus</h2><span class="g-big num" id="q-num"></span><p class="hint" id="q-stand"></p></div><div class="g-trio" id="q-trio"></div></div>
+            </section>
+            <section class="panel glance"><div class="head" id="q-head"><h2>Kurse</h2></div><div id="q-list"></div><p class="hint" id="q-note"></p></section>
+            <div class="col">
+              <section class="panel glance"><div><h2>Veränderung heute</h2><p class="hint">Gegenüber dem Schlusskurs des Vortags.</p></div><div id="q-bars"></div></section>
+              <section class="panel glance"><h2>Wechselkurse</h2><div id="q-fx"></div></section>
+            </div>
+          </div>
         </div>
 
         <div class="stack" id="tab-way" hidden>
@@ -2346,24 +2354,37 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; }
   let quotes = null, qState = 'idle', qLast = 0;
   try { const v = JSON.parse(localStorage.getItem(QK) || 'null'); if (v && v.q && v.t) quotes = v; } catch (e) { /* ohne gemerkte Kurse */ }
   function qNum(v) { return new Intl.NumberFormat('de-CH', { minimumFractionDigits: v < 1 ? 4 : 2, maximumFractionDigits: v < 1 ? 4 : 2 }).format(v); }
+  function qPct(x) { return x && typeof x.price === 'number' && x.prev ? (x.price - x.prev) / x.prev * 100 : null; }
+  function pctText(p) { const r = Math.round(p * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '±') + nf1.format(Math.abs(r)) + ' %'; }
+  function pctCls(p) { const r = Math.round(p * 10) / 10; return r > 0 ? 'pos' : r < 0 ? 'neg' : ''; }
+  // Verlaufslinie, falls die Funktion „kurse“ Tageskurse mitliefert (Feld hist)
+  function qSpark(hist) { const v = hist.filter(n => typeof n === 'number' && n > 0), g = sv('svg', { viewBox: '0 0 84 34', role: 'img', 'aria-label': 'Verlauf der letzten ' + v.length + ' Handelstage' }), lo = Math.min(...v), hi = Math.max(...v), X = i => 3 + 77 * i / (v.length - 1), Y = n => hi === lo ? 17 : 30 - 26 * (n - lo) / (hi - lo);
+    g.append(sv('title', {}, 'Letzte ' + v.length + ' Handelstage: ' + pctText((v[v.length - 1] - v[0]) / v[0] * 100)), sv('path', { d: v.map((n, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(n).toFixed(1)).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }), sv('circle', { cx: X(v.length - 1), cy: Y(v[v.length - 1]), r: 3, fill: 'var(--accent)' })); return g; }
   function renderQuotes() {
-    const host = $('q-list'), note = $('q-note'), btn = $('q-refresh'), cloud = !!sb && backend && backend.kind === 'cloud';
+    const btn = $('q-refresh'), cloud = !!sb && backend && backend.kind === 'cloud', ready = cloud && !!quotes;
     btn.hidden = !cloud; btn.disabled = qState === 'loading'; btn.textContent = qState === 'loading' ? 'Lädt …' : 'Aktualisieren';
-    if (!cloud) { host.replaceChildren(); note.textContent = 'Kurse gibt es nur mit Anmeldung, weil sie über dein Konto geladen werden.'; return; }
-    if (!quotes) { host.replaceChildren(); note.textContent = qState === 'error' ? 'Kurse gerade nicht erreichbar. Prüfe die Verbindung und tippe auf „Aktualisieren“.' : 'Lade Kurse …'; return; }
-    const q = quotes.q, usdchf = q['USDCHF=X'] && q['USDCHF=X'].price, eurchf = q['EURCHF=X'] && q['EURCHF=X'].price;
-    const toChf = usdchf || null, toEur = usdchf && eurchf ? usdchf / eurchf : null, mode = show();
-    const conv2 = v => { const out = []; if (mode !== 'EUR' && toChf) out.push('CHF ' + qNum(v * toChf)); if (mode !== 'CHF' && toEur) out.push(qNum(v * toEur) + ' €'); return out.join(' · '); };
-    host.replaceChildren(...QUOTES.map(([sym, name, tick]) => { const x = q[sym] || {}, row = h('div', 'qrow'), l = h('span');
-      l.append(h('b', null, name), document.createTextNode(' '), h('small', null, tick));
-      if (typeof x.price !== 'number') { row.append(l, h('span', 'num', '–'), h('small', 'sub', 'kein Kurs')); return row; }
-      const sub = h('small', 'sub', conv2(x.price));
-      if (x.prev) { const d = (x.price - x.prev) / x.prev * 100, r = Math.round(d * 10) / 10;
-        sub.append(h('span', 'chip ' + (r < 0 ? 'neg' : r > 0 ? 'pos' : ''), (r < 0 ? '−' : r > 0 ? '+' : '±') + Math.abs(r).toFixed(1) + ' %')); }
-      row.append(l, h('span', 'num', 'USD ' + qNum(x.price)), sub); return row; }));
-    const d = new Date(quotes.t), same = d.toDateString() === new Date().toDateString();
-    const when = (same ? '' : new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'long' }).format(d) + ', ') + new Intl.DateTimeFormat('de-CH', { hour: '2-digit', minute: '2-digit' }).format(d);
-    note.textContent = (qState === 'error' ? 'Aktualisieren hat nicht geklappt. ' : '') + 'Stand ' + when + ' Uhr · Kurs in USD, darunter in ' + (mode === 'both' ? 'CHF und EUR' : mode) + ' und die Veränderung zum Vortag. Kurse können verzögert sein.';
+    $('q-main').hidden = !ready; $('q-empty').hidden = ready; const spot = $(ready ? 'q-head' : 'q-empty'); if (btn.parentNode !== spot) spot.append(btn);
+    if (!ready) { $('q-empty-text').textContent = !cloud ? 'Kurse gibt es nur mit Anmeldung, weil sie über dein Konto geladen werden.' : qState === 'error' ? 'Kurse gerade nicht erreichbar. Prüfe die Verbindung und tippe auf „Aktualisieren“.' : 'Lade Kurse …'; return; }
+    const q = quotes.q, px = k => q[k] && typeof q[k].price === 'number' ? q[k].price : null, usdchf = px('USDCHF=X'), eurchf = px('EURCHF=X'), toEur = usdchf && eurchf ? usdchf / eurchf : null, mode = show();
+    const rows = QUOTES.map(([sym, name, tick]) => ({ name, tick, x: q[sym] || {}, p: qPct(q[sym]) })), known = rows.filter(r => r.p != null).sort((a, b) => b.p - a.p);
+    /* Kopf */
+    const up = known.filter(r => pctCls(r.p) === 'pos').length, d = new Date(quotes.t), same = d.toDateString() === new Date().toDateString();
+    $('q-num').textContent = known.length ? up + ' von ' + known.length : '–';
+    $('q-stand').textContent = (qState === 'error' ? 'Aktualisieren hat nicht geklappt. ' : '') + 'Stand ' + (same ? '' : new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'long' }).format(d) + ', ') + new Intl.DateTimeFormat('de-CH', { hour: '2-digit', minute: '2-digit' }).format(d) + ' Uhr';
+    const best = known[0], worst = known[known.length - 1], btc = rows.find(r => r.tick === 'BTC'), t3 = (l, r) => r && r.p != null ? trio(l, txt(pctText(r.p)), r.name, pctCls(r.p)) : trio(l, txt('–'));
+    $('q-trio').replaceChildren(t3('Am stärksten', best), t3('Am schwächsten', worst), btc && typeof btc.x.price === 'number' ? trio('Bitcoin', txt(mode === 'EUR' && toEur ? f0(btc.x.price * toEur * 100, 'EUR') : usdchf ? f0(btc.x.price * usdchf * 100, 'CHF') : 'USD ' + nf0.format(btc.x.price)), btc.p != null ? pctText(btc.p) : '') : trio('Bitcoin', txt('–')));
+    /* Kurse: gross in der gewählten Währung, darunter in USD */
+    const val2 = v => { const o = []; if (mode !== 'EUR' && usdchf) o.push('CHF ' + qNum(v * usdchf)); if (mode !== 'CHF' && toEur) o.push(qNum(v * toEur) + ' €'); return o; };
+    $('q-list').replaceChildren(...rows.map(({ name, tick, x, p }) => { const hist = Array.isArray(x.hist) && x.hist.filter(n => typeof n === 'number' && n > 0).length > 2 ? x.hist : null, r = h('div', 'qrow' + (hist ? ' h' : '')), l = h('span'), n = h('span', 'num'), ic = h('span', 'qico', name[0]); ic.setAttribute('aria-hidden', 'true');
+      l.append(h('b', null, name), h('small', null, tick)); r.append(ic, l); if (hist) r.append(qSpark(hist));
+      if (typeof x.price !== 'number') { n.append('–', h('small', null, 'kein Kurs')); r.append(n); return r; }
+      const o = val2(x.price), top = h('span', null, o[0] || 'USD ' + qNum(x.price)), s2 = h('small', null, (o[1] ? o[1] + ' · ' : '') + (o[0] ? 'USD ' + qNum(x.price) : '')); if (p != null) top.append(h('span', 'chip ' + pctCls(p), pctText(p))); n.append(top, s2); r.append(n); return r; }));
+    $('q-note').textContent = 'Gehandelt wird in USD, umgerechnet zum aktuellen Kurs.' + (rows.some(r => Array.isArray(r.x.hist)) ? ' Die Linie zeigt rund einen Monat.' : '') + ' Kurse können verzögert sein.' + (rows.some(r => r.x.src === 'stooq') ? ' Einzelne Veränderungen gelten seit der Eröffnung.' : '');
+    /* Veränderung um die Nulllinie, gemeinsame Skala */
+    const mx = Math.max(1, ...known.map(r => Math.abs(r.p)));
+    $('q-bars').replaceChildren(...(known.length ? known.map(r => { const e = h('div', 'qbar'), t = h('span', 't'), i = h('i', pctCls(r.p) === 'neg' ? 'neg' : ''); i.style.width = Math.abs(r.p) / mx * 50 + '%'; t.append(i); e.append(h('span', null, r.name), t, h('span', 'num ' + pctCls(r.p), pctText(r.p))); return e; }) : [h('div', 'empty', 'Noch keine Veränderung bekannt.')]));
+    const n4 = v => new Intl.NumberFormat('de-CH', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(v), fxr = (l, v, x) => { const e = h('div', 'accrow'), n = h('span', 'num', v ? 'CHF ' + n4(v) : '–'), p = qPct(x); if (p != null) n.append(h('span', 'chip', (p > 0 ? '+' : p < 0 ? '−' : '±') + Math.abs(p).toFixed(2) + ' %')); e.append(h('span', null, l), n); return e; };
+    $('q-fx').replaceChildren(fxr('1 Euro', eurchf, q['EURCHF=X']), fxr('1 US-Dollar', usdchf, q['USDCHF=X']));
   }
   async function loadQuotes(force) {
     if (!key || !sb || !backend || backend.kind !== 'cloud' || qState === 'loading') return;

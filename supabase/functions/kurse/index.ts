@@ -48,6 +48,24 @@ async function yahoo(sym: string) {
   throw new Error(last || "yahoo");
 }
 
+// Tagesschlusskurse von rund einem Monat für die Verlaufslinie. Nur Zugabe: fällt der Abruf aus, fehlt bloss die Linie.
+const hist = new Map<string, { t: number; v: number[] }>(); // je 1 Stunde gültig, Fehlschläge 5 Minuten
+async function history(sym: string): Promise<number[]> {
+  const hit = hist.get(sym);
+  if (hit && hit.t > Date.now()) return hit.v;
+  let v: number[] = [];
+  try {
+    const r = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1mo&interval=1d`);
+    if (r.ok) {
+      const c = (await r.json())?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
+      if (Array.isArray(c)) v = c.filter((n: unknown) => typeof n === "number" && isFinite(n) && n > 0).map((n: number) => Number(n.toPrecision(6)));
+    } else await r.body?.cancel();
+  } catch (_e) { /* ohne Verlauf */ }
+  if (!v.length && hit) v = hit.v;
+  hist.set(sym, { t: Date.now() + (v.length ? 3600000 : 300000), v });
+  return v;
+}
+
 // Ersatzquelle für US-Aktien, falls die erste Quelle nicht antwortet (Veränderung dann seit Eröffnung)
 async function stooq(sym: string) {
   if (!/^[A-Z]+$/.test(sym)) throw new Error("kein Ersatz");
@@ -66,11 +84,14 @@ Deno.serve(async (req: Request) => {
   if (cache && Date.now() - cache.t < 60000) return new Response(cache.body, { headers: head });
   const q: Record<string, unknown> = {};
   await Promise.all(SYMBOLS.map(async (s) => {
+    const line = s.includes("=X") ? Promise.resolve([] as number[]) : history(s);
     try { q[s] = await yahoo(s); }
     catch (e1) {
       try { q[s] = await stooq(s); }
       catch (e2) { q[s] = { err: (e1 instanceof Error ? e1.message : "") + " / " + (e2 instanceof Error ? e2.message : "") }; }
     }
+    const v = await line, x = q[s] as { price?: number; hist?: number[] };
+    if (v.length > 2 && typeof x.price === "number") x.hist = [...v.slice(0, -1), x.price]; // letzter Punkt ist der aktuelle Kurs
   }));
   const body = JSON.stringify({ t: Date.now(), q });
   if (Object.values(q).some((v) => v && typeof (v as { price?: number }).price === "number")) cache = { t: Date.now(), body };
